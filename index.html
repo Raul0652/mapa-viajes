@@ -463,9 +463,9 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
 /* ===== Sellos táctiles: presión, volteo, brillo, temblor, inclinación y confeti ===== */
 .stamp{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;position:relative}
 .stamp:focus-visible .st-flip{outline:2px solid var(--ink);outline-offset:4px;border-radius:50%}
-/* Contenedor que se voltea: --flip (0 o 180deg) más la inclinación del mouse (--tx, --ty) */
+/* Contenedor que se voltea: --flip (0 o 180deg) más la inclinación del mouse (--st-tx, --st-ty; nombres propios para no chocar con el color --tx) */
 .st-flip{position:relative;width:104px;height:104px;perspective:700px;transform-style:preserve-3d;
-  transform:rotateX(var(--ty,0deg)) rotateY(calc(var(--flip,0deg) + var(--tx,0deg)));transition:transform .6s cubic-bezier(.3,1.35,.5,1)}
+  transform:rotateX(var(--st-ty,0deg)) rotateY(calc(var(--flip,0deg) + var(--st-tx,0deg)));transition:transform .6s cubic-bezier(.3,1.35,.5,1)}
 .stamp.tilting .st-flip{transition:transform .12s ease-out}
 .stamp.flipped .st-flip{--flip:180deg}
 .st-flip>.st-ring,.st-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
@@ -590,7 +590,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     </div>
   </section>
   <p class="foot">Límites municipales y departamentales: DANE (Marco Geoestadístico) e IGAC; San Andrés y Providencia se muestran en un recuadro ampliado. Población: proyección DANE 2026. Tus visitas, fotos y notas quedan en la carpeta que elijas (subcarpeta de fotos), cifradas si les pones contraseña; copia esa carpeta junto con este archivo para llevártelos. Fichas turísticas completas por ahora solo en Antioquia: tiempos en carro, clima, altitud y atractivos son aproximados; fiestas según la Gobernación y prensa regional. Tiempos y distancias por carretera desde Medellín hasta cada cabecera: calculados con OSRM sobre OpenStreetMap; fuera de Antioquia el tiempo es una estimación ajustada a vías de montaña (pueden variar según la ruta y el tráfico); confirma vías y situación de orden público antes de viajar.</p>
-  <p class="ver">Versión 3.7.0 · 4 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
+  <p class="ver">Versión 3.7.2 · 4 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
 </div>
 
 <!-- Visor de fotos a pantalla completa -->
@@ -2131,6 +2131,8 @@ function pasRender(S) {
 let pasQ = [], pasBusy = false;
 function pasToast(s, up) { pasQ.push({s, up}); if (pasQ.length > 4) pasQ = pasQ.slice(-4); if (!pasBusy) pasNext(); }
 function pasNext() {
+  /* Si está abierta la ventana Recuerdo o la presentación, el aviso espera para no tapar el contenido */
+  if (pasQ.length && (!$('#lb').hidden || !$('#show').hidden)) { pasBusy = true; setTimeout(pasNext, 700); return; }
   const it = pasQ.shift(); if (!it) { pasBusy = false; return; }
   pasBusy = true; const {s, up} = it;
   const el = document.createElement('div'); el.className = 'pas-toast thud'; el.setAttribute('role', 'status');
@@ -2200,7 +2202,7 @@ function pasBack(s) {
   const e = pasEarned()[s.id];
   const fecha = g && e ? `<span class="bk-f">Ganado el ${esc(new Date(e.d + 'T12:00').toLocaleDateString('es-CO', {day: 'numeric', month: 'short', year: 'numeric'}))}</span>` : '';
   const head = g ? (s.lvlName || 'Conseguido') : 'Cómo ganarlo';
-  const prog = !g || (s.tiered && !s.prog.startsWith('Completo')) ? `<span class="bk-f">${esc(s.prog)}</span>` : '';
+  const prog = g && s.tiered && !s.prog.startsWith('Completo') ? `<span class="bk-f">${esc(s.prog)}</span>` : '';   // el avance ya se ve debajo del sello si aún no se gana
   return `<b>${esc(head)}</b><span class="bk-d">${esc(s.desc)}</span>${prog}${fecha}`;
 }
 
@@ -2230,12 +2232,12 @@ $('#pasStamps').addEventListener('pointermove', e => {
   const f = st.querySelector('.st-flip'), r = f.getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;   // -0.5 … 0.5
   st.classList.add('tilting');
-  f.style.setProperty('--tx', `${(x * 24).toFixed(1)}deg`); f.style.setProperty('--ty', `${(-y * 24).toFixed(1)}deg`);
+  f.style.setProperty('--st-tx', `${(x * 24).toFixed(1)}deg`); f.style.setProperty('--st-ty', `${(-y * 24).toFixed(1)}deg`);
 });
 $('#pasStamps').addEventListener('pointerout', e => {
   const st = e.target.closest('.stamp'); if (!st || st.contains(e.relatedTarget)) return;
   st.classList.remove('tilting'); const f = st.querySelector('.st-flip');
-  f.style.removeProperty('--tx'); f.style.removeProperty('--ty');
+  f.style.removeProperty('--st-tx'); f.style.removeProperty('--st-ty');
 });
 /* Quita las clases de animación cuando terminan (para poder repetirlas) */
 $('#pasStamps').addEventListener('animationend', e => {
@@ -2332,7 +2334,7 @@ document.body.insertAdjacentHTML('beforeend', `<div class="show" id="show" hidde
     <div class="sh-bar" id="shBar">
       <button type="button" id="shPrev" aria-label="Anterior">⏮</button><button type="button" id="shPlay" aria-label="Pausar">⏸</button><button type="button" id="shNext" aria-label="Siguiente">⏭</button>
       <span id="shPos"></span><div class="sh-prog"><i id="shProg"></i></div>
-      <button type="button" id="shExit">Salir ✕</button>
+      <button type="button" id="shExit" aria-label="Salir de la presentación" title="Salir">✕</button>
     </div>
   </div>
 </div>`);
