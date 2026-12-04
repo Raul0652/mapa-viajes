@@ -453,6 +453,47 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
 @keyframes pasIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes pasStamp{0%{transform:scale(2.2) rotate(-18deg);opacity:0}70%{transform:scale(.92) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){.pas-toast,.pas-toast .st-ring{animation:none}}
+/* ===== Sellos táctiles: presión, volteo, brillo, temblor, inclinación y confeti ===== */
+.stamp{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;position:relative}
+.stamp:focus-visible .st-flip{outline:2px solid var(--ink);outline-offset:4px;border-radius:50%}
+/* Contenedor que se voltea: --flip (0 o 180deg) más la inclinación del mouse (--tx, --ty) */
+.st-flip{position:relative;width:104px;height:104px;perspective:700px;transform-style:preserve-3d;
+  transform:rotateX(var(--ty,0deg)) rotateY(calc(var(--flip,0deg) + var(--tx,0deg)));transition:transform .6s cubic-bezier(.3,1.35,.5,1)}
+.stamp.tilting .st-flip{transition:transform .12s ease-out}
+.stamp.flipped .st-flip{--flip:180deg}
+.st-flip>.st-ring,.st-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+/* Reverso: misma forma del sello, con la información */
+.st-back{transform:rotateY(180deg);border-radius:50%;display:grid;place-content:center;gap:3px;padding:12px 11px;text-align:center;
+  border:2px solid var(--sc,var(--line));background:var(--surface);color:var(--ink);font:400 10px/1.3 var(--f-sans)}
+.st-back b{font:600 11px/1.1 var(--f-mono);text-transform:uppercase;letter-spacing:.03em;color:var(--sc,var(--muted))}
+.st-back .bk-d{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.st-back .bk-f{color:var(--muted);font-size:9.5px}
+/* Onda de tinta al presionar */
+.st-ink{position:absolute;left:50%;top:0;width:104px;height:104px;margin-left:-52px;border-radius:50%;border:3px solid var(--sc,var(--muted));opacity:0;pointer-events:none}
+/* Destello: banda clara que cruza el sello */
+.st-flip>.st-ring::after{content:'';position:absolute;top:-30%;left:-70%;width:45%;height:160%;transform:rotate(20deg);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);opacity:0}
+.stamp.shine .st-flip>.st-ring::after{animation:stShine .9s ease-in-out}
+.stamp.lv5 .st-flip>.st-ring::after{animation:stShineLoop 6s ease-in-out 1.5s infinite}
+.stamp.press .st-flip{animation:stPress .45s ease-out}
+.stamp.press .st-ink{animation:stInk .6s ease-out}
+.stamp.wig .st-flip{animation:stWig .5s ease-in-out}
+@keyframes stPress{0%{scale:1}30%{scale:.82 .78}60%{scale:1.08}100%{scale:1}}
+@keyframes stInk{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes stShine{0%{left:-70%;opacity:1}100%{left:130%;opacity:1}}
+@keyframes stShineLoop{0%{left:-70%;opacity:1}18%{left:130%;opacity:1}19%,100%{left:130%;opacity:0}}
+@keyframes stWig{0%,100%{rotate:0deg}20%{rotate:-9deg}40%{rotate:8deg}60%{rotate:-5deg}80%{rotate:3deg}}
+/* Interruptores de sonido y vibración */
+.pas-fx{display:flex;gap:6px;flex-wrap:wrap}
+.pas-fx button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* Momento de ganarlo: el aviso cae con golpe y suelta confeti */
+.pas-toast.thud{animation:pasIn .5s ease,pasThud .35s ease .45s}
+@keyframes pasThud{0%,100%{translate:0 0}30%{translate:0 4px}60%{translate:0 -2px}}
+.pas-conf{position:fixed;left:50%;bottom:70px;width:0;height:0;z-index:81;pointer-events:none}
+.pas-conf i{position:absolute;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:pasConf 1.4s cubic-bezier(.2,.7,.4,1) forwards;animation-delay:var(--d)}
+@keyframes pasConf{0%{opacity:1;transform:translate(0,0) rotate(0)}75%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+/* Quien pide menos movimiento en su sistema: sin animaciones, solo el volteo instantáneo */
+@media (prefers-reduced-motion:reduce){.st-flip{transition:none}.stamp.press .st-flip,.stamp.press .st-ink,.stamp.wig .st-flip,.stamp.shine .st-flip>.st-ring::after,.stamp.lv5 .st-flip>.st-ring::after,.pas-toast.thud{animation:none}.pas-conf{display:none}}
 /* ===== FIN EXTRA ===== */
 /* ===== Celular: encabezado del recuerdo y recorrido sin lugares ===== */
 @media(max-width:600px){.rc-h{flex-wrap:wrap}.rc-h .actions{width:100%;flex-direction:row}.rc-h h2{font-size:24px}}
@@ -2036,14 +2077,15 @@ function pasStamps(L, st) {
 /* Dibuja los sellos agrupados por categoría, con el filtro elegido */
 function pasRender(S) {
   const got = S.filter(s => s.lvl > 0).length;
+  pasById = new Map(S.map(s => [s.id, s]));
   $('#pasCount').textContent = `· ${got} de ${S.length}`;
   for (const b of document.querySelectorAll('[data-pf]')) b.setAttribute('aria-pressed', String(b.dataset.pf === pasFilter));
   let i = 0;
   const card = s => {
     const g = s.lvl > 0, secret = s.hidden && !g;
     const ring = s.tiered && g ? `var(--lv${Math.min(s.lvl, 5)})` : `var(--${s.col})`;
-    return `<div class="stamp${g ? ' got' : ''}${secret ? ' secret' : ''}" style="--sc:${s.zone && g ? `var(--${s.col})` : ring};--rot:${((i++ * 37) % 13) - 6}deg" title="${esc(secret ? 'Sello sorpresa: se revela al ganarlo' : s.desc)}">
-      <div class="st-ring"><span class="st-sym">${secret ? '?' : s.sym}</span><span class="st-name${!secret && s.name.length > 12 && !s.name.includes(' ') ? ' long' : ''}">${secret ? '???' : esc(s.name)}</span>${s.sub && !secret ? `<span class="st-sub">${esc(s.sub)}</span>` : ''}</div>
+    return `<div class="stamp${g ? ' got' : ''}${secret ? ' secret' : ''}${s.tiered && g ? ' lv' + Math.min(s.lvl, 5) : ''}" data-sid="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(secret ? 'Sello sorpresa' : s.name)}: tocar para ver detalle" style="--sc:${s.zone && g ? `var(--${s.col})` : ring};--rot:${((i++ * 37) % 13) - 6}deg">
+      <div class="st-flip"><div class="st-ring"><span class="st-sym">${secret ? '?' : s.sym}</span><span class="st-name${!secret && s.name.length > 12 && !s.name.includes(' ') ? ' long' : ''}">${secret ? '???' : esc(s.name)}</span>${s.sub && !secret ? `<span class="st-sub">${esc(s.sub)}</span>` : ''}</div><div class="st-back"></div></div><span class="st-ink"></span>
       ${s.lvlName ? `<span class="st-lv lv-${s.zone ? 'z' : Math.min(s.lvl, 5)}">${esc(s.lvlName)}</span>` : ''}
       <small>${secret ? 'Sello sorpresa' : g && !s.tiered ? 'Conseguido' : esc(s.prog)}</small>
     </div>`;
@@ -2062,7 +2104,7 @@ function pasRender(S) {
   }).join('');
   /* Aviso de sellos nuevos o niveles nuevos (solo si el cambio lo hizo la persona) */
   const now = new Map(S.map(s => [s.id, s.lvl]));
-  if (pasPrev && pasUserAct) for (const s of S) { const p = pasPrev.get(s.id) || 0; if (s.lvl > p) pasToast(s, p > 0); }
+  if (pasPrev && pasUserAct) for (const s of S) { const p = pasPrev.get(s.id) || 0; if (s.lvl > p) { pasToast(s, p > 0); pasMarkEarned(s.id, s.lvl); } }
   pasPrev = now; pasUserAct = false;
 }
 
@@ -2072,13 +2114,139 @@ function pasToast(s, up) { pasQ.push({s, up}); if (pasQ.length > 4) pasQ = pasQ.
 function pasNext() {
   const it = pasQ.shift(); if (!it) { pasBusy = false; return; }
   pasBusy = true; const {s, up} = it;
-  const el = document.createElement('div'); el.className = 'pas-toast'; el.setAttribute('role', 'status');
+  const el = document.createElement('div'); el.className = 'pas-toast thud'; el.setAttribute('role', 'status');
   el.style.setProperty('--sc', s.tiered && !s.zone ? `var(--lv${Math.min(s.lvl, 5)})` : `var(--${s.col})`);
   el.innerHTML = `<div class="st-ring"><span class="st-sym">${s.sym}</span></div>
     <div><strong>${up ? `¡Subiste a ${esc(s.lvlName)}!` : '¡Nuevo sello!'}</strong><span>${esc(s.name)}${s.sub ? ' · ' + esc(s.sub) : ''}</span></div>`;
   document.body.appendChild(el);
+  setTimeout(() => { pasConfetti(getComputedStyle(el).getPropertyValue('--sc').trim() || 'var(--OR)'); pasVib([30, 50, 60]); pasSnd('win'); }, 450);   // cuando el sello "cae"
   setTimeout(() => el.classList.add('out'), 3600);
   setTimeout(() => { el.remove(); pasNext(); }, 4100);
+}
+
+/* ===== Sellos táctiles: tocar, voltear, brillar, temblar, vibrar y sonar ===== */
+let pasById = new Map();          // sellos de la última vista, por id (para armar el reverso)
+/* Preferencias de efectos (se guardan en este navegador): vibración encendida y sonido apagado por defecto */
+const pasFx = (() => { try { return Object.assign({vib: true, snd: false}, JSON.parse(localStorage.getItem('pasFx') || '{}')); } catch (e) { return {vib: true, snd: false}; } })();
+function pasFxSave() { try { localStorage.setItem('pasFx', JSON.stringify(pasFx)); } catch (e) {} }
+const pasCanVib = typeof navigator !== 'undefined' && 'vibrate' in navigator;   // iPhone (Safari) no permite vibrar
+const pasReduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Fecha en que se ganó cada sello. Solo se guarda si el mapa NO está protegido con contraseña,
+   para no dejar en el navegador pistas sin cifrar de los lugares visitados. */
+const pasEarnKey = 'pasEarned:' + pxScope;
+function pasEarned() { try { return JSON.parse(localStorage.getItem(pasEarnKey) || '{}'); } catch (e) { return {}; } }
+function pasMarkEarned(id, lvl) {
+  if (vaultMeta) return;                                   // mapa protegido: no se guarda nada fuera de la bóveda
+  const e = pasEarned(); e[id] = {d: new Date().toISOString().slice(0, 10), l: lvl};
+  try { localStorage.setItem(pasEarnKey, JSON.stringify(e)); } catch (err) {}
+}
+
+/* Vibración corta (patrón en milisegundos); no hace nada si está apagada o no se puede */
+function pasVib(p) { if (pasFx.vib && pasCanVib) try { navigator.vibrate(p); } catch (e) {} }
+
+/* Sonido de tampón: un golpe grave y un "clic" de papel, sintetizados con Web Audio (sin archivos) */
+let pasAC = null;
+function pasSnd(kind) {
+  if (!pasFx.snd) return;
+  try {
+    pasAC ||= new (window.AudioContext || window.webkitAudioContext)();
+    const t = pasAC.currentTime, ac = pasAC;
+    const hit = (f0, f1, dur, vol, at) => {                // tono que cae de f0 a f1 Hz
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+      g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + dur);
+      o.connect(g).connect(ac.destination); o.start(t + at); o.stop(t + at + dur);
+    };
+    const noise = (dur, vol, at) => {                      // ruido breve = textura de papel
+      const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+      f.type = 'highpass'; f.frequency.value = 1800; g.gain.value = vol;
+      s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start(t + at);
+    };
+    if (kind === 'lock') hit(180, 120, .09, .12, 0);                         // sello bloqueado: "toc" seco
+    else if (kind === 'win') { hit(160, 60, .18, .35, 0); noise(.05, .25, 0); hit(660, 990, .15, .12, .2); hit(990, 1320, .2, .1, .32); }  // ganar: golpe + campanita
+    else { hit(150, 55, .14, .3, 0); noise(.04, .2, 0); }                   // tocar: golpe de tampón
+  } catch (e) {}
+}
+
+/* Reinicia una clase de animación (para que se repita en cada toque) */
+function pasRe(el, c) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+
+/* Reverso del sello: nivel o estado, qué significa / cómo subir, y fecha en que se ganó */
+function pasBack(s) {
+  const g = s.lvl > 0, secret = s.hidden && !g;
+  if (secret) return '<b>Sorpresa</b><span class="bk-d">Sigue viajando: se revela cuando lo ganes.</span>';
+  const e = pasEarned()[s.id];
+  const fecha = g && e ? `<span class="bk-f">Ganado el ${esc(new Date(e.d + 'T12:00').toLocaleDateString('es-CO', {day: 'numeric', month: 'short', year: 'numeric'}))}</span>` : '';
+  const head = g ? (s.lvlName || 'Conseguido') : 'Cómo ganarlo';
+  const prog = !g || (s.tiered && !s.prog.startsWith('Completo')) ? `<span class="bk-f">${esc(s.prog)}</span>` : '';
+  return `<b>${esc(head)}</b><span class="bk-d">${esc(s.desc)}</span>${prog}${fecha}`;
+}
+
+/* Toque o Enter sobre un sello */
+function pasTap(st) {
+  const s = pasById.get(st.dataset.sid); if (!s) return;
+  if (st.classList.contains('flipped')) { st.classList.remove('flipped'); pasVib(8); return; }   // si está volteado, vuelve al frente
+  const back = st.querySelector('.st-back'); back.innerHTML = pasBack(s);
+  if (s.lvl > 0) {
+    pasRe(st, 'press'); pasVib(25); pasSnd('tap');
+    if ((s.tiered && s.lvl >= 3)) { pasRe(st, 'shine'); pasVib([15, 40, 15]); }               // Oro, Diamante, Leyenda y zonas completas
+    setTimeout(() => st.classList.add('flipped'), pasReduce() ? 0 : 380);                      // después del golpe, se voltea
+  } else {
+    pasRe(st, 'wig'); pasVib(40); pasSnd('lock');
+    setTimeout(() => st.classList.add('flipped'), pasReduce() ? 0 : 480);                      // después del temblor, muestra la pista
+  }
+}
+$('#pasStamps').addEventListener('click', e => { const st = e.target.closest('.stamp'); if (st) pasTap(st); });
+$('#pasStamps').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const st = e.target.closest('.stamp'); if (st) { e.preventDefault(); pasTap(st); }
+});
+/* Inclinación 3D siguiendo el mouse (solo en PC con mouse) */
+$('#pasStamps').addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || pasReduce()) return;
+  const st = e.target.closest('.stamp'); if (!st) return;
+  const f = st.querySelector('.st-flip'), r = f.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;   // -0.5 … 0.5
+  st.classList.add('tilting');
+  f.style.setProperty('--tx', `${(x * 24).toFixed(1)}deg`); f.style.setProperty('--ty', `${(-y * 24).toFixed(1)}deg`);
+});
+$('#pasStamps').addEventListener('pointerout', e => {
+  const st = e.target.closest('.stamp'); if (!st || st.contains(e.relatedTarget)) return;
+  st.classList.remove('tilting'); const f = st.querySelector('.st-flip');
+  f.style.removeProperty('--tx'); f.style.removeProperty('--ty');
+});
+/* Quita las clases de animación cuando terminan (para poder repetirlas) */
+$('#pasStamps').addEventListener('animationend', e => {
+  const st = e.target.closest('.stamp'); if (!st) return;
+  if (e.animationName === 'stPress') st.classList.remove('press');
+  if (e.animationName === 'stWig') st.classList.remove('wig');
+  if (e.animationName === 'stShine') st.classList.remove('shine');
+});
+
+/* Interruptores de sonido y vibración junto al filtro */
+$('.pas-sh').insertAdjacentHTML('beforeend', `<div class="pas-fx" role="group" aria-label="Efectos al tocar los sellos">
+  <button data-fx="snd" aria-pressed="${pasFx.snd}" title="Sonido de tampón al tocar los sellos">♪ Sonido</button>
+  ${pasCanVib ? `<button data-fx="vib" aria-pressed="${pasFx.vib}" title="Vibración al tocar los sellos (celular)">≋ Vibración</button>` : ''}</div>`);
+$('.pas-fx').addEventListener('click', e => {
+  const b = e.target.closest('[data-fx]'); if (!b) return;
+  pasFx[b.dataset.fx] = !pasFx[b.dataset.fx]; b.setAttribute('aria-pressed', String(pasFx[b.dataset.fx])); pasFxSave();
+  if (b.dataset.fx === 'snd' && pasFx.snd) pasSnd('tap');   // se escucha el sonido al encenderlo
+  if (b.dataset.fx === 'vib' && pasFx.vib) pasVib(25);
+});
+
+/* Confeti del color del sello al ganarlo */
+function pasConfetti(color) {
+  if (pasReduce()) return;
+  const box = document.createElement('div'); box.className = 'pas-conf';
+  const cols = [color, 'var(--lv3)', 'var(--OR)', color, 'var(--lv4)'];
+  box.innerHTML = Array.from({length: 28}, (_, i) => {
+    const ang = Math.PI * (1.05 + Math.random() * .9), dist = 90 + Math.random() * 160;   // abanico hacia arriba
+    return `<i style="--c:${cols[i % cols.length]};--x:${(Math.cos(ang) * dist).toFixed(0)}px;--y:${(Math.sin(ang) * dist + 60).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--d:${(Math.random() * .15).toFixed(2)}s"></i>`;
+  }).join('');
+  document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 
 let pasOpenYear = null;   // año desplegado en "Mis viajes por año"
