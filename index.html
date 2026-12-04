@@ -425,6 +425,34 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
 .sh-prog{width:min(260px,24vw);height:4px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
 .sh-prog i{display:block;height:100%;width:0;background:#fff}
 @media(max-width:900px){.sh-cover,.sh-intro{grid-template-columns:1fr;grid-template-rows:45vh auto}.sh-cover .sh-map,.sh-intro .sh-map{height:45vh}.sh-row{grid-template-columns:1fr}}
+/* Sellos ampliados: niveles, categorías, sorpresas y aviso */
+:root{--lv1:#A2673A;--lv2:#7F8A93;--lv3:#B8901A;--lv4:#2E93B8;--lv5:#8C2B3E}
+.pas-sh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.pas-sh .pas-h3{margin:0}
+.pas-filt{display:flex;gap:6px;flex-wrap:wrap}
+.pas-filt button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:0 14px;min-height:36px;font:inherit;font-size:14px;cursor:pointer}
+.pas-filt button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.pas-cat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px 16px 14px;margin-bottom:10px}
+.pas-cat>summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font:600 18px var(--f-cond);list-style:none}
+.pas-cat>summary::-webkit-details-marker{display:none}
+.pas-cat>summary::before{content:'▸';color:var(--muted);transition:transform .2s}
+.pas-cat[open]>summary::before{transform:rotate(90deg)}
+.pas-cat>summary span{flex:1}
+.pas-cat>summary small{font:400 13px var(--f-sans);color:var(--muted)}
+.pas-more{font-size:13px;color:var(--muted);margin:12px 0 0}
+.st-name.long{font-size:9.5px;letter-spacing:0}
+.st-sub{font:400 10px/1.2 var(--f-sans);opacity:.85;max-width:84px;justify-self:center}
+.st-lv{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;color:#fff;background:var(--sc)}
+.stamp.secret .st-ring{border-style:dotted;background:var(--panel)}
+.pas-toast{position:fixed;left:50%;bottom:28px;z-index:80;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 22px 12px 12px;animation:pasIn .5s ease;max-width:92vw}
+.pas-toast .st-ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:3px double var(--sc);color:var(--sc);background:color-mix(in srgb,var(--sc) 8%,var(--surface));animation:pasStamp .6s cubic-bezier(.2,1.6,.4,1) both;flex:none}
+.pas-toast .st-sym{font:600 26px/1 var(--f-cond)}
+.pas-toast strong{display:block;font:600 19px/1.2 var(--f-cond)}
+.pas-toast span{color:var(--muted);font-size:14px}
+.pas-toast.out{opacity:0;transform:translate(-50%,12px);transition:.4s}
+@keyframes pasIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes pasStamp{0%{transform:scale(2.2) rotate(-18deg);opacity:0}70%{transform:scale(.92) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.pas-toast,.pas-toast .st-ring{animation:none}}
 /* ===== FIN EXTRA ===== */
 /* ===== Celular: encabezado del recuerdo y recorrido sin lugares ===== */
 @media(max-width:600px){.rc-h{flex-wrap:wrap}.rc-h .actions{width:100%;flex-direction:row}.rc-h h2{font-size:24px}}
@@ -628,7 +656,7 @@ const fmtFecha = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-CO', {da
 
 /* ===== Google Drive: la carpeta de la bitácora puede vivir en Drive (PC y celular) ===== */
 /* Configuración: pega aquí el "ID de cliente" de tu proyecto de Google Cloud (ver la guía de instalación) */
-const GDRIVE_CLIENT_ID = '863468354804-ppp5tp7823pten41v235prdmppstm64i.apps.googleusercontent.com';
+const GDRIVE_CLIENT_ID = '863468354804-ppp5tp7823pten41v235prdmppstm64i.apps.googleusercontent.com';   // proyecto "Mapa de viajes" (raul0652.github.io)
 /* Permiso sobre Drive: se necesita el permiso completo para poder abrir carpetas compartidas por otras personas
    y fotos subidas desde la web de Drive. El mapa solo lee y escribe dentro de la carpeta que eliges. */
 const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
@@ -1682,14 +1710,14 @@ $('#card').addEventListener('input', e => {
   visits.set(code, {...v, nota: e.target.value}); saveLocal();
   $('#vSaved').textContent = 'Escribiendo…';
   clearTimeout(notaT);
-  notaT = setTimeout(() => { writeJson(); bitacora(); const s = $('#vSaved'); if (s && selected === code) s.textContent = dir ? 'Nota guardada en la carpeta.' : 'Nota guardada en este navegador.'; }, 700);
+  notaT = setTimeout(() => { writeJson(); pasUserAct = true; bitacora(); const s = $('#vSaved'); if (s && selected === code) s.textContent = dir ? 'Nota guardada en la carpeta.' : 'Nota guardada en este navegador.'; }, 700);
 });
 
 /* Guardar / borrar visitas */
 function persist(code) { saveLocal(); writeJson(); }
 async function removeFile(name) { if (!dir) return; try { await dir.removeEntry(name); } catch(e) {} urlCache.delete(name); }
 function refreshAll() { paint(); card(); table(); progress(); bitacora(); if (!$('#lb').hidden) drawRec(); }
-function setVisit(code, v) { if (locked()) { openDlg('unlock'); return; } visits.set(code, v); confirmDel = false; confirmLug = -1; persist(code); refreshAll(); }
+function setVisit(code, v) { if (locked()) { openDlg('unlock'); return; } visits.set(code, v); confirmDel = false; confirmLug = -1; persist(code); pasUserAct = true; refreshAll(); }
 async function removeVisit(code) {
   const v = visits.get(code); if (!v) return;
   visits.delete(code); confirmDel = false; tab = 'guia'; persist(code); refreshAll();
@@ -1873,13 +1901,186 @@ $('.log-sec').insertAdjacentHTML('afterend', `<section class="pas-sec" id="pasSe
   <div class="pas-head"><div><h2 id="pasH">Mi pasaporte viajero</h2><p>Estadísticas y sellos que se ganan solos a medida que conoces ${pxScope}.</p></div>
     <button class="btn main" data-show-open="">▶ Presentar mis viajes</button></div>
   <div class="pas-stats" id="pasStats"></div>
-  <h3 class="pas-h3">Sellos <small id="pasCount"></small></h3>
-  <div class="pas-stamps" id="pasStamps"></div>
+  <div class="pas-sh"><h3 class="pas-h3">Sellos <small id="pasCount"></small></h3>
+    <div class="pas-filt" role="group" aria-label="Filtrar sellos"><button data-pf="all" aria-pressed="true">Todos</button><button data-pf="got" aria-pressed="false">Conseguidos</button><button data-pf="todo" aria-pressed="false">Por conseguir</button></div></div>
+  <div id="pasStamps"></div>
   <h3 class="pas-h3">Mis viajes por año</h3>
   <div class="pas-years" id="pasYears"></div>
 </section>`);
 /* Botón de presentación también junto al título de la bitácora */
 $('.log-sec h2').insertAdjacentHTML('afterend', '<button class="btn log-show" data-show-open="">▶ Presentar</button>');
+/* ===== Sellos del pasaporte: categorías, niveles, sorpresas, filtro y aviso al ganar uno ===== */
+/* Listas verificadas para las rutas temáticas (códigos DANE) */
+const PX_PATRIMONIO = {   // Red Turística de Pueblos Patrimonio de Colombia (18 pueblos, FONTUR / MinComercio)
+  '15407': 'Villa de Leyva', '15466': 'Monguí', '68079': 'Barichara', '68755': 'El Socorro', '68307': 'San Juan Girón',
+  '05042': 'Santa Fe de Antioquia', '05364': 'Jardín', '05368': 'Jericó', '13468': 'Mompox', '47189': 'Ciénaga',
+  '23417': 'Santa Cruz de Lorica', '73349': 'Honda', '25320': 'Villa de Guaduas', '17013': 'Aguadas', '17653': 'Salamina',
+  '76111': 'Guadalajara de Buga', '54398': 'La Playa de Belén', '85263': 'Pore'};
+/* Municipios con mar (DIMAR: 30 en el Caribe, con Providencia, y 16 en el Pacífico) + San Andrés */
+const PX_CARIBE = new Set('05051 05490 05659 05837 08001 08372 08549 08573 08832 13001 13673 23419 23500 23574 23672 23675 27006 27800 44001 44090 44560 44847 47001 47189 47570 47745 70221 70713 70820 88564 88001'.split(' '));
+const PX_PACIFICO = new Set('27075 27077 27250 27372 27495 76109 19318 19418 19809 52250 52390 52473 52490 52520 52696 52835'.split(' '));
+/* Regiones naturales por departamento (aproximación: cada departamento se asigna a su región principal) */
+const PX_REGION = {Caribe: ['08', '13', '20', '23', '44', '47', '70'], Andina: ['05', '11', '15', '17', '25', '41', '54', '63', '66', '68', '73'],
+  'Pacífica': ['19', '27', '52', '76'], 'Orinoquía': ['50', '81', '85', '99'], 'Amazonía': ['18', '86', '91', '94', '95', '97'], Insular: ['88']};
+const PX_LV = ['Bronce', 'Plata', 'Oro', 'Diamante', 'Leyenda'];            // nombres de los niveles
+const PX_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const PX_CATS = [['terr', 'Territorio'], ['geo', 'Geografía y clima'], ['viaje', 'Viajero'], ['bit', 'Bitácora'], ['rutas', 'Rutas temáticas']];
+let pasFilter = 'all';            // filtro: all | got | todo
+let pasPrev = null;               // niveles de la vez anterior (para saber qué sello es nuevo)
+let pasUserAct = false;           // true cuando el cambio lo hizo la persona (marcar, fotos, notas): solo entonces se avisa
+
+/* Calcula todos los sellos. Cada sello: {id, cat, sym, name, sub?, desc, lvl (0 = no conseguido), lvlName, prog, col, hidden?, show?} */
+function pasStamps(L, st) {
+  const S = [], codes = new Set(L.map(x => x.m.code)), n = L.length;
+  const has = f => L.some(x => f(x.m, x.v));
+  const one = (id, cat, sym, name, desc, got, col, extra = {}) => S.push({id, cat, sym, name, desc, lvl: got ? 1 : 0, lvlName: '', prog: got ? '' : 'Por conseguir', col, ...extra});
+  /* Sello con niveles: cada paso alcanzado sube de nivel (Bronce, Plata, Oro…) */
+  const tier = (id, cat, sym, name, unit, val, steps, col, names = PX_LV, extra = {}) => {
+    const k = steps.filter(s => val >= s).length, next = steps[k];
+    S.push({id, cat, sym, name, col, lvl: k, lvlName: k ? names[k - 1] : '', tiered: true,
+      desc: next != null ? `Siguiente nivel (${names[k]}): ${pxNf(next)} ${unit}` : `Completado: ${pxNf(steps.at(-1))} ${unit}`,
+      prog: next != null ? `${pxNf(Math.min(val, next))}/${pxNf(next)}` : 'Completo', ...extra});
+  };
+  /* Sello de zona: llegada (1 pueblo) → mitad → completa */
+  const zone = (id, cat, name, sub, ms, col, show) => {
+    const s = ms.filter(m => codes.has(m.code)).length, half = Math.ceil(ms.length / 2);
+    tier(id, cat, '◆', name, 'municipios', s, half > 1 ? [1, half, ms.length] : [1, ms.length], col,
+      half > 1 ? ['Llegada', 'Mitad', 'Completa'] : ['Llegada', 'Completa'], {sub, zone: true, show: show || s > 0});
+    if (s < ms.length) S.at(-1).prog = `${s}/${ms.length}`;   // avance de la zona: conocidos / total
+  };
+
+  /* --- Territorio --- */
+  one('primero', 'terr', '1', 'Primer pueblo', 'Registra tu primera visita', n >= 1, 'OR');
+  tier('municipios', 'terr', '#', 'Municipios', 'municipios', n, pxCo ? [10, 25, 50, 100, 250, 500] : [5, 10, 25, 50, 100], 'NO');
+  one('todo', 'terr', '★', `${pxScope} completa`, `Conoce los ${pxNf(M.length)} municipios`, n === M.length, 'OR');
+  if (pxCo) {
+    tier('deptos', 'terr', '⚑', 'Departamentos', 'departamentos', st.zones.size, [2, 5, 10, 20, DP.length], 'NE');
+    const caps = new Set(DP.map(d => d.cap).filter(Boolean));
+    tier('capitales', 'terr', '⌂', 'Capitales', 'capitales', [...caps].filter(c => codes.has(c)).length, [5, 15, caps.size], 'SO');
+    for (const [r, dps] of Object.entries(PX_REGION)) one('reg-' + r, 'terr', '◍', `Región ${r}`, `Visita un pueblo de la región ${r} (según su departamento)`, L.some(x => dps.includes(x.m.dp)), 'UR');
+    const nreg = Object.values(PX_REGION).filter(dps => L.some(x => dps.includes(x.m.dp))).length;
+    one('regiones', 'terr', '✪', 'Las 6 regiones', 'Pisa las 6 regiones naturales de Colombia', nreg === 6, 'OR', {prog: `${nreg}/6`});
+    for (const d of DP) zone('dp-' + d.code, 'terr', d.label, 'Departamento', d.ms, d.col);
+    for (const k of SUB_ORDER) { const dp = SUBDEF[k][2]; zone('sub-' + k, 'terr', SUBS[k], byDp[dp] ? byDp[dp].label : '', M.filter(m => m.sub === k), colKey(M.find(m => m.sub === k) || {dp})); }
+  } else for (const k of SUB_ORDER) zone('sub-' + k, 'terr', SUBS[k], 'Subregión', M.filter(m => m.sub === k), k, true);
+
+  /* --- Geografía y clima --- */
+  const fr = has(m => m.t != null && m.t < 18), te = has(m => m.t != null && m.t >= 18 && m.t < 24), ca = has(m => m.t != null && m.t >= 24);
+  one('frio', 'geo', '❄', 'Tierra fría', 'Visita un pueblo de menos de 18 °C', fr, 'NO');
+  one('templado', 'geo', '◐', 'Tierra templada', 'Visita un pueblo entre 18 y 24 °C', te, 'SO');
+  one('caliente', 'geo', '☀', 'Tierra caliente', 'Visita un pueblo de 24 °C o más', ca, 'OC');
+  one('tres', 'geo', '✦', 'Las tres tierras', 'Conoce tierra fría, templada y caliente', fr && te && ca, 'NE', {prog: `${[fr, te, ca].filter(Boolean).length}/3`});
+  one('extremo', 'geo', '♨', 'Calor extremo', 'Visita un pueblo de 28 °C o más', has(m => m.t >= 28), 'OC');
+  one('alta', 'geo', '▲', 'Alta montaña', 'Visita un pueblo a 2.500 m o más', has(m => m.alt >= 2500), 'UR');
+  one('bajas', 'geo', '≈', 'Tierras bajas', 'Visita un pueblo a menos de 300 m', has(m => m.alt != null && m.alt < 300), 'MM');
+  one('marparamo', 'geo', '△', 'Del mar al páramo', 'Un pueblo a menos de 100 m y otro a más de 2.800 m', has(m => m.alt != null && m.alt < 100) && has(m => m.alt > 2800), 'VA', {hidden: true});
+  const withAlt = M.filter(m => m.alt != null), techo = withAlt.length ? withAlt.reduce((a, b) => b.alt > a.alt ? b : a) : null;
+  if (techo) one('techo', 'geo', '⌃', `Techo de ${pxScope}`, `Visita ${techo.label}, la cabecera más alta (${pxNf(techo.alt)} m)`, codes.has(techo.code), 'UR', {hidden: true});
+  const withArea = M.filter(m => m.area > 0);
+  if (withArea.length) {
+    const big = withArea.reduce((a, b) => b.area > a.area ? b : a), small = withArea.reduce((a, b) => b.area < a.area ? b : a);
+    one('gigante', 'geo', '■', 'El gigante', `Visita ${big.label}, el municipio más extenso de ${pxScope}`, codes.has(big.code), 'BC', {hidden: true});
+    one('diminuto', 'geo', '∙', 'El diminuto', `Visita ${small.label}, el municipio más pequeño de ${pxScope}`, codes.has(small.code), 'BC', {hidden: true});
+  }
+  one('pequeno', 'geo', '⌂', 'Pueblo pequeño', 'Visita un municipio de menos de 5.000 habitantes', has(m => m.pob > 0 && m.pob < 5000), 'SO');
+  if (M.some(m => m.h === null && (!pxCo || m.rich))) one('sinvia', 'geo', '⊘', 'Sin carretera', 'Visita un municipio sin acceso por carretera', has(m => m.h === null && (!pxCo || m.rich)), 'MM');
+  if (pxCo) one('isleno', 'geo', '☼', 'Isleño', 'Visita San Andrés o Providencia', has(m => m.dp === '88'), 'NO');
+
+  /* --- Viajero (fechas y distancias) --- */
+  const dated = L.filter(x => /^\d{4}-\d{2}-\d{2}/.test(x.v.fecha || '')), cnt = (key) => { const c = {}; for (const x of dated) { const k = key(x.v.fecha); c[k] = (c[k] || 0) + 1; } return c; };
+  const byDay = cnt(f => f.slice(0, 10)), byMonth = cnt(f => f.slice(0, 7));
+  const km = L.reduce((s, x) => s + pxKm(x.m), 0);
+  tier('km', 'viaje', '➶', 'Kilómetros', 'km recorridos', km, [1000, 5000, 10000], 'BC');
+  if (pxCo) one('lejos', 'viaje', '➹', 'Lejos de casa', `Visita un pueblo a más de 500 km de ${pxHome()}`, has(m => pxKm(m) >= 500), 'BC');
+  else one('largo', 'viaje', '➹', 'Viaje largo', 'Visita un pueblo a 5 horas o más de Medellín', has(m => m.h >= 5), 'BC');
+  one('escapada', 'viaje', '↯', 'Escapada', 'Visita 3 pueblos el mismo día', Math.max(0, ...Object.values(byDay)) >= 3, 'OR', {hidden: true});
+  one('mes', 'viaje', '▦', 'Mes intenso', 'Visita 5 pueblos en un mismo mes', Math.max(0, ...Object.values(byMonth)) >= 5, 'NE');
+  /* Racha: meses seguidos con al menos una visita */
+  const ms = Object.keys(byMonth).map(k => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7)) - 1).sort((a, b) => a - b);
+  let racha = ms.length ? 1 : 0; for (let i = 1, r = 1; i < ms.length; i++) { r = ms[i] === ms[i - 1] + 1 ? r + 1 : 1; racha = Math.max(racha, r); }
+  tier('racha', 'viaje', '⟳', 'Racha', 'meses seguidos viajando', racha, [3, 6, 12], 'SO');
+  const mesesCal = new Set(dated.map(x => x.v.fecha.slice(5, 7))).size;
+  one('anio', 'viaje', '◷', 'Año redondo', 'Ten visitas en los 12 meses del calendario', mesesCal === 12, 'UR', {prog: `${mesesCal}/12`});
+  tier('constante', 'viaje', '↻', 'Viajero constante', 'años distintos', st.yKeys.filter(y => y !== 'Sin fecha').length, [3, 5, 10], 'OC');
+  /* De fiesta: el mes de la visita aparece en el texto de la fiesta del pueblo */
+  one('fiesta', 'viaje', '♫', 'De fiesta', 'Visita un pueblo en el mes de su fiesta tradicional',
+    dated.some(x => x.m.fiesta && norm(x.m.fiesta).includes(PX_MESES[Number(x.v.fecha.slice(5, 7)) - 1])), 'NE', {hidden: true});
+  const first = [...dated].sort((a, b) => a.v.fecha.localeCompare(b.v.fecha))[0];
+  one('aniversario', 'viaje', '❦', 'Aniversario', 'Viaja en la misma fecha de tu primera visita, otro año',
+    !!first && dated.some(x => x.v.fecha.slice(5, 10) === first.v.fecha.slice(5, 10) && x.v.fecha.slice(0, 4) > first.v.fecha.slice(0, 4)), 'OR', {hidden: true});
+
+  /* --- Bitácora --- */
+  tier('fotos', 'bit', '◉', 'Fotógrafo', 'fotos', st.fotos, [50, 200, 500, 1000], 'VA');
+  tier('notas', 'bit', '✎', 'Cronista', 'visitas con notas', st.notas, [10, 25, 50], 'NE');
+  tier('lugares', 'bit', '⌖', 'Explorador', 'lugares visitados', st.lug, [25, 50, 100], 'SO');
+  one('guia', 'bit', '☷', 'Guía local', 'Registra 5 lugares en un mismo pueblo', L.some(x => (x.v.lugares || []).length >= 5), 'MM');
+  one('completo', 'bit', '❖', 'Recuerdo completo', 'Un pueblo con nota, lugares con nota propia y fotos',
+    L.some(x => (x.v.nota || '').trim() && (x.v.lugares || []).some(l => nlOf(x.v, l)) && allPhotos(x.v).length), 'OR');
+
+  /* --- Rutas temáticas --- */
+  const pp = Object.entries(PX_PATRIMONIO).filter(([c]) => byCode[c]);   // en el mapa de Antioquia, solo los 3 antioqueños
+  for (const [c, nm] of pp) one('pp-' + c, 'rutas', '♜', nm, `Pueblo Patrimonio de Colombia: visita ${nm}`, codes.has(c), 'OR', {sub: 'Pueblo Patrimonio'});
+  const ppGot = pp.filter(([c]) => codes.has(c)).length;
+  one('pp-todos', 'rutas', '♛', pxCo ? 'Pueblos Patrimonio' : 'Patrimonio antioqueño', `Visita los ${pp.length} Pueblos Patrimonio${pxCo ? ' de Colombia' : ' de Antioquia'}`, ppGot === pp.length, 'OR', {prog: `${ppGot}/${pp.length}`});
+  if (pxCo) {
+    zone('cafe', 'rutas', 'Eje Cafetero', '3 departamentos', M.filter(m => ['17', '63', '66'].includes(m.dp)), 'OC', true);
+    const car = has(m => PX_CARIBE.has(m.code)), pac = has(m => PX_PACIFICO.has(m.code));
+    one('caribe', 'rutas', '≋', 'Mar Caribe', 'Visita un municipio con costa en el Caribe', car, 'NO');
+    one('pacifico', 'rutas', '≋', 'Océano Pacífico', 'Visita un municipio con costa en el Pacífico', pac, 'UR');
+    one('oceanos', 'rutas', '✺', 'Dos océanos', 'Conoce la costa Caribe y la del Pacífico', car && pac, 'OR');
+    tier('costero', 'rutas', '⚓', 'Costero', 'municipios con mar', L.filter(x => PX_CARIBE.has(x.m.code) || PX_PACIFICO.has(x.m.code)).length, [5, 15, PX_CARIBE.size + PX_PACIFICO.size], 'MM');
+  } else zone('mar', 'rutas', 'Mar de Antioquia', 'Urabá', M.filter(m => PX_CARIBE.has(m.code)), 'UR', true);
+  return S;
+}
+
+/* Dibuja los sellos agrupados por categoría, con el filtro elegido */
+function pasRender(S) {
+  const got = S.filter(s => s.lvl > 0).length;
+  $('#pasCount').textContent = `· ${got} de ${S.length}`;
+  for (const b of document.querySelectorAll('[data-pf]')) b.setAttribute('aria-pressed', String(b.dataset.pf === pasFilter));
+  let i = 0;
+  const card = s => {
+    const g = s.lvl > 0, secret = s.hidden && !g;
+    const ring = s.tiered && g ? `var(--lv${Math.min(s.lvl, 5)})` : `var(--${s.col})`;
+    return `<div class="stamp${g ? ' got' : ''}${secret ? ' secret' : ''}" style="--sc:${s.zone && g ? `var(--${s.col})` : ring};--rot:${((i++ * 37) % 13) - 6}deg" title="${esc(secret ? 'Sello sorpresa: se revela al ganarlo' : s.desc)}">
+      <div class="st-ring"><span class="st-sym">${secret ? '?' : s.sym}</span><span class="st-name${!secret && s.name.length > 12 && !s.name.includes(' ') ? ' long' : ''}">${secret ? '???' : esc(s.name)}</span>${s.sub && !secret ? `<span class="st-sub">${esc(s.sub)}</span>` : ''}</div>
+      ${s.lvlName ? `<span class="st-lv lv-${s.zone ? 'z' : Math.min(s.lvl, 5)}">${esc(s.lvlName)}</span>` : ''}
+      <small>${secret ? 'Sello sorpresa' : g && !s.tiered ? 'Conseguido' : esc(s.prog)}</small>
+    </div>`;
+  };
+  $('#pasStamps').innerHTML = PX_CATS.map(([cat, title]) => {
+    const all = S.filter(s => s.cat === cat); if (!all.length) return '';
+    let list = all.filter(s => s.show !== false);                     // zonas no empezadas: ocultas (se cuentan abajo)
+    const hiddenZones = all.length - list.length;
+    if (pasFilter === 'got') list = list.filter(s => s.lvl > 0); else if (pasFilter === 'todo') list = list.filter(s => !s.lvl || (s.tiered && !s.prog.startsWith('Completo')));
+    list.sort((a, b) => (b.lvl > 0) - (a.lvl > 0));                   // los conseguidos primero
+    const cg = all.filter(s => s.lvl > 0).length;
+    return `<details class="pas-cat" open><summary><span>${esc(title)}</span><small>${cg} de ${all.length}</small></summary>
+      ${list.length ? `<div class="pas-stamps">${list.map(card).join('')}</div>` : '<p class="log-empty">Nada en este filtro.</p>'}
+      ${hiddenZones ? `<p class="pas-more">Y ${hiddenZones} sellos de zonas que aún no has visitado: aparecen cuando llegas a su primer pueblo.</p>` : ''}
+    </details>`;
+  }).join('');
+  /* Aviso de sellos nuevos o niveles nuevos (solo si el cambio lo hizo la persona) */
+  const now = new Map(S.map(s => [s.id, s.lvl]));
+  if (pasPrev && pasUserAct) for (const s of S) { const p = pasPrev.get(s.id) || 0; if (s.lvl > p) pasToast(s, p > 0); }
+  pasPrev = now; pasUserAct = false;
+}
+
+/* Aviso animado: el sello "se estampa" en pantalla */
+let pasQ = [], pasBusy = false;
+function pasToast(s, up) { pasQ.push({s, up}); if (pasQ.length > 4) pasQ = pasQ.slice(-4); if (!pasBusy) pasNext(); }
+function pasNext() {
+  const it = pasQ.shift(); if (!it) { pasBusy = false; return; }
+  pasBusy = true; const {s, up} = it;
+  const el = document.createElement('div'); el.className = 'pas-toast'; el.setAttribute('role', 'status');
+  el.style.setProperty('--sc', s.tiered && !s.zone ? `var(--lv${Math.min(s.lvl, 5)})` : `var(--${s.col})`);
+  el.innerHTML = `<div class="st-ring"><span class="st-sym">${s.sym}</span></div>
+    <div><strong>${up ? `¡Subiste a ${esc(s.lvlName)}!` : '¡Nuevo sello!'}</strong><span>${esc(s.name)}${s.sub ? ' · ' + esc(s.sub) : ''}</span></div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add('out'), 3600);
+  setTimeout(() => { el.remove(); pasNext(); }, 4100);
+}
+
 let pasOpenYear = null;   // año desplegado en "Mis viajes por año"
 
 function pasaporte() {
@@ -1910,47 +2111,8 @@ function pasaporte() {
     tile('Año más viajero', topY || '—', topY ? `${years[topY].length} municipios · ${notas} visitas con notas` : ''),
   ].join('');
 
-  /* Sellos: hitos, zonas completas, climas, altura, distancia, fotos, notas, lugares y constancia */
-  const S = [];
-  const add = (sym, name, desc, got, prog, col) => S.push({sym, name, desc, got, prog, col});
-  const has = f => L.some(x => f(x.m));
-  (pxCo ? [1, 10, 25, 50, 100, 250, 500, M.length] : [1, 5, 10, 25, 50, 100, M.length]).forEach((k, i) =>
-    add(k === M.length ? '★' : String(k), k === 1 ? 'Primer pueblo' : k === M.length ? `${pxScope} completa` : 'municipios',
-        k === 1 ? 'Registra tu primera visita' : `Conoce ${pxNf(k)} municipios`, n >= k, `${pxNf(Math.min(n, k))}/${pxNf(k)}`, pxPal[i % 9]));
-  if (pxCo) {
-    [2, 5, 10, 20, DP.length].forEach((k, i) => add('⚑', k === DP.length ? 'Todos los departamentos' : `${k} departamentos`,
-      `Visita municipios de ${k} departamentos`, zones.size >= k, `${Math.min(zones.size, k)}/${k}`, pxPal[(i + 3) % 9]));
-    for (const d of DP.filter(d => zones.has(d.code))) {   // solo los departamentos que ya empezaste
-      const s = d.ms.filter(m => seen.has(m.code)).length;
-      add('◆', `${d.label} completo`, `Conoce los ${d.ms.length} municipios de ${d.label}`, s === d.ms.length, `${s}/${d.ms.length}`, d.col);
-    }
-  } else for (const k of SUB_ORDER) {
-    const ms = M.filter(m => m.sub === k), s = ms.filter(m => seen.has(m.code)).length;
-    add('◆', SUBS[k], `Conoce los ${ms.length} municipios de ${SUBS[k]}`, s === ms.length, `${s}/${ms.length}`, k);
-  }
-  const fr = has(m => m.t != null && m.t < 18), te = has(m => m.t != null && m.t >= 18 && m.t < 24), ca = has(m => m.t != null && m.t >= 24);
-  add('❄', 'Tierra fría', 'Visita un pueblo de menos de 18 °C', fr, fr ? '' : '0/1', 'NO');
-  add('◐', 'Tierra templada', 'Visita un pueblo entre 18 y 24 °C', te, te ? '' : '0/1', 'SO');
-  add('☀', 'Tierra caliente', 'Visita un pueblo de 24 °C o más', ca, ca ? '' : '0/1', 'OC');
-  add('✦', 'Las tres tierras', 'Conoce tierra fría, templada y caliente', fr && te && ca, `${[fr, te, ca].filter(Boolean).length}/3`, 'NE');
-  add('▲', 'Alta montaña', 'Visita un pueblo a 2.500 m o más', has(m => m.alt >= 2500), '0/1', 'UR');
-  add('≈', 'Tierras bajas', 'Visita un pueblo a menos de 300 m', has(m => m.alt != null && m.alt < 300), '0/1', 'MM');
-  if (pxCo) add('➶', 'Lejos de casa', `Visita un pueblo a más de 500 km de ${pxHome()}`, has(m => pxKm(m) >= 500), '0/1', 'BC');
-  else add('➶', 'Viaje largo', 'Visita un pueblo a 5 horas o más de Medellín', has(m => m.h >= 5), '0/1', 'BC');
-  add('◉', 'Fotógrafo', 'Guarda 50 fotos', fotos >= 50, `${Math.min(fotos, 50)}/50`, 'VA');
-  add('▣', 'Gran álbum', 'Guarda 200 fotos', fotos >= 200, `${Math.min(fotos, 200)}/200`, 'OR');
-  add('✎', 'Cronista', 'Escribe notas en 10 visitas', notas >= 10, `${Math.min(notas, 10)}/10`, 'NE');
-  add('⌖', 'Explorador', 'Registra 25 lugares visitados', lug >= 25, `${Math.min(lug, 25)}/25`, 'SO');
-  const yc = yKeys.filter(y => y !== 'Sin fecha').length;
-  add('↻', 'Viajero constante', 'Viaja en 3 años distintos', yc >= 3, `${Math.min(yc, 3)}/3`, 'OC');
-  const got = S.filter(s => s.got).length;
-  $('#pasCount').textContent = `· ${got} de ${S.length}`;
-  /* Los conseguidos primero; cada sello con una leve inclinación, como un sello de tinta */
-  $('#pasStamps').innerHTML = [...S.filter(s => s.got), ...S.filter(s => !s.got)].map((s, i) => `
-    <div class="stamp${s.got ? ' got' : ''}" style="--sc:var(--${s.col});--rot:${((i * 37) % 13) - 6}deg" title="${esc(s.desc)}">
-      <div class="st-ring"><span class="st-sym">${s.sym}</span><span class="st-name">${esc(s.name)}</span></div>
-      <small>${s.got ? 'Conseguido' : esc(s.prog || s.desc)}</small>
-    </div>`).join('');
+  /* Sellos: todas las categorías, con niveles y sorpresas (ver pasStamps) */
+  pasRender(pasStamps(L, {fotos, lug, notas, zones, yKeys}));
 
   /* Viajes por año: barra por año; al tocarla se ven sus municipios y se puede presentar ese año */
   const maxY = Math.max(1, ...yKeys.map(y => years[y].length));
@@ -1964,7 +2126,8 @@ function pasaporte() {
 }
 $('#pasSec').addEventListener('click', e => {
   const r = e.target.closest('[data-rec]'); if (r) { openRec(r.dataset.rec, 0); return; }
-  const y = e.target.closest('[data-py]'); if (y) { pasOpenYear = pasOpenYear === y.dataset.py ? null : y.dataset.py; pasaporte(); }
+  const y = e.target.closest('[data-py]'); if (y) { pasOpenYear = pasOpenYear === y.dataset.py ? null : y.dataset.py; pasaporte(); return; }
+  const f = e.target.closest('[data-pf]'); if (f) { pasFilter = f.dataset.pf; pasaporte(); }
 });
 
 /* ---------- Modo presentación: tus viajes en pantalla completa ---------- */
