@@ -595,6 +595,40 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
   background:radial-gradient(circle at 35% 30%,#F6D673,#C9971C 55%,#8A6410);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));
   clip-path:polygon(50% 0,61% 8%,75% 4%,80% 18%,94% 22%,92% 36%,100% 50%,92% 64%,94% 78%,80% 82%,75% 96%,61% 92%,50% 100%,39% 92%,25% 96%,20% 82%,6% 78%,8% 64%,0 50%,8% 36%,6% 22%,20% 18%,25% 4%,39% 8%)}
 @media (prefers-reduced-motion:reduce){.lam.ok .l-cara,.l-brillo::after{animation:none}.l-cara,.l-dorso{transition:none}}
+/* ===== Recuerdos para otros: un lugar con nota y fotos (estilos) ===== */
+.lug-de{font:600 11px var(--f-mono);color:#A3261E;background:color-mix(in srgb,#A3261E 10%,transparent);border-radius:6px;padding:2px 7px;margin-left:6px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.lug-de{color:#F09A90}}
+.rec-dar{color:#A3261E}
+/* Formulario del autor (usa la caja de diálogo del mapa) */
+#recDlg .dlg-box{width:min(520px,100%);max-height:92vh;overflow:auto}
+#recDlg label{display:grid;gap:4px;font:500 12px var(--f-mono);color:var(--muted)}
+#recDlg input,#recDlg select,#recDlg textarea{font:15px var(--f-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+#recDlg textarea{min-height:90px;resize:vertical}
+#recDlg .rec-2{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.rec-fotos{display:flex;gap:8px;flex-wrap:wrap}.rec-fotos label{position:relative;cursor:pointer}
+.rec-fotos input{position:absolute;opacity:0;width:1px;height:1px}
+.rec-fotos img{width:78px;height:58px;object-fit:cover;border-radius:8px;border:3px solid transparent;display:block;opacity:.45;background:var(--soft)}
+.rec-fotos input:checked+img{border-color:#A3261E;opacity:1}.rec-fotos input:focus-visible+img{outline:2px solid var(--accent)}
+.rec-ayuda{font-size:13px;color:var(--muted);margin:0}
+/* "Buscando recuerdos…" y ventana que ve quien recibe */
+#recCarga{position:fixed;inset:0;z-index:70;background:rgba(10,16,14,.45);display:grid;place-items:center}#recCarga[hidden]{display:none}
+#recCarga div{background:var(--surface);color:var(--ink);border-radius:14px;padding:16px 22px;display:flex;gap:12px;align-items:center;font-weight:600}
+.rec-giro{width:22px;height:22px;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--accent);animation:recGira .8s linear infinite}@keyframes recGira{to{transform:rotate(360deg)}}
+#recPop{position:fixed;inset:0;z-index:71;background:rgba(10,16,14,.6);display:grid;place-items:center;padding:16px}#recPop[hidden]{display:none}
+.rec-pop{width:min(480px,94vw);max-height:92vh;overflow:auto;background:#FFFDF7;color:#2A2420;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:recSube .6s cubic-bezier(.3,1.3,.5,1)}
+@keyframes recSube{from{transform:translateY(30px) scale(.95);opacity:0}}
+.rec-cab{background:linear-gradient(135deg,#A3261E,#C2483C);color:#FFF4EC;padding:16px 20px;display:flex;gap:12px;align-items:center}
+.rec-cab .lacre{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 18px Georgia,serif;background:radial-gradient(circle at 35% 30%,#E0675C,#8E1F18 70%);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.rec-cab p{margin:0;font:600 16px/1.35 var(--f-sans)}
+.rec-pop .fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:16px 20px 4px}.rec-pop .fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+.rec-pop .nota{margin:10px 20px;font:17px/1.55 Georgia,"Times New Roman",serif;white-space:pre-wrap}
+.rec-pop .pie{margin:14px 20px 18px;padding-top:12px;border-top:1px solid #E8DFCF;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#6B6157}
+.rec-pop .pie button{flex:none;border:0;border-radius:99px;padding:9px 18px;background:#A3261E;color:#fff;font:600 14px var(--f-sans);cursor:pointer}
+/* Panel del autor en el pasaporte */
+.rec-panel{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px;display:grid;gap:8px}
+.rec-panel h3{margin:0;font-size:16px}.rec-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.rec-item small{display:block;color:var(--muted)}.rec-item .actions{display:flex;gap:6px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.rec-pop,.rec-giro{animation:none}}
 /* ===== FIN EXTRA ===== */
 /* ===== Celular: encabezado del recuerdo y recorrido sin lugares ===== */
 @media(max-width:600px){.rc-h{flex-wrap:wrap}.rc-h .actions{width:100%;flex-direction:row}.rc-h h2{font-size:24px}}
@@ -684,7 +718,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     </div>
   </section>
   <p class="foot">Límites municipales y departamentales: DANE (Marco Geoestadístico) e IGAC; San Andrés y Providencia se muestran en un recuadro ampliado. Población: proyección DANE 2026. Tus visitas, fotos y notas quedan en la carpeta que elijas (subcarpeta de fotos), cifradas si les pones contraseña; copia esa carpeta junto con este archivo para llevártelos. Fichas turísticas completas por ahora solo en Antioquia: tiempos en carro, clima, altitud y atractivos son aproximados; fiestas según la Gobernación y prensa regional. Tiempos y distancias por carretera desde Medellín hasta cada cabecera: calculados con OSRM sobre OpenStreetMap; fuera de Antioquia el tiempo es una estimación ajustada a vías de montaña (pueden variar según la ruta y el tráfico); confirma vías y situación de orden público antes de viajar.</p>
-  <p class="ver">Versión 3.9.0 · 5 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
+  <p class="ver">Versión 3.10.0 · 7 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
 </div>
 
 <!-- Visor de fotos a pantalla completa -->
@@ -940,11 +974,11 @@ function mergeRemote(remote) {
     if (!byCode[c]) { foreign[c] = r; continue; }
     const l = visits.get(c);
     const rv = {fecha: String(r.fecha || ''), fotos: Array.isArray(r.fotos) ? r.fotos.map(String) : [], nota: String(r.nota || ''),
-                lugares: Array.isArray(r.lugares) ? r.lugares.map(String) : [], fotosLugar: cleanFL(r.fotosLugar), notasLugar: cleanNL(r.notasLugar), ok: cleanOk(r.ok)};
+                lugares: Array.isArray(r.lugares) ? r.lugares.map(String) : [], fotosLugar: cleanFL(r.fotosLugar), notasLugar: cleanNL(r.notasLugar), ok: cleanOk(r.ok), rc: cleanRc(r.rc), de: cleanDe(r.de)};
     if (!l) { visits.set(c, rv); continue; }
     const fl = {...rv.fotosLugar}; for (const [k, a] of Object.entries(l.fotosLugar || {})) fl[k] = uni(fl[k], a);
     visits.set(c, {...l, fecha: l.fecha || rv.fecha, nota: l.nota || rv.nota, fotos: uni(l.fotos, rv.fotos),
-                   lugares: uni(l.lugares, rv.lugares), fotosLugar: fl, notasLugar: {...rv.notasLugar, ...(l.notasLugar || {})}, ok: l.ok || rv.ok});
+                   lugares: uni(l.lugares, rv.lugares), fotosLugar: fl, notasLugar: {...rv.notasLugar, ...(l.notasLugar || {})}, ok: l.ok || rv.ok, rc: cleanRc([...(l.rc || []), ...(rv.rc || [])]), de: cleanDe({...(rv.de || {}), ...(l.de || {})})});
   }
 }
 /* Al volver a la pestaña o cada minuto: si alguien guardó desde otro equipo, se carga */
@@ -952,6 +986,7 @@ let lastRefresh = 0;
 async function driveRefresh() {
   if (!dir || !dir.isDrive || locked() || pendingW || !gTok || Date.now() > gExp || Date.now() - lastRefresh < 15000) return;
   lastRefresh = Date.now();
+  if (typeof recIndex === 'function' && Date.now() - recT > 300000) recIndex().catch(() => {});
   try { if (await driveSync(true)) { storeMsg = 'Se cargaron cambios guardados desde otro equipo.'; refreshAll(); } } catch(e) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') driveRefresh(); });
@@ -1118,6 +1153,10 @@ function cleanNL(x) {
   return out;
 }
 /* Comprobación de la visita: solo métodos conocidos y fechas AAAA-MM-DD (nunca coordenadas) */
+function cleanRc(a) { const x = Array.isArray(a) ? [...new Set(a.map(String))].slice(0, 300) : []; return x.length ? x : undefined; }
+function cleanDe(o) { if (!o || typeof o !== 'object') return undefined; const r = {};
+  for (const [k, x] of Object.entries(o)) if (x && (x.t || x.i)) r[String(k)] = {t: String(x.t || '').slice(0, 40), i: String(x.i || '').slice(0, 4)};
+  return Object.keys(r).length ? r : undefined; }
 function cleanOk(o) { return o && ['foto', 'aqui', 'google'].includes(o.m) ? {m: o.m, d: String(o.d || '').slice(0, 10), f: String(o.f || '').slice(0, 10)} : undefined; }
 function joinFL(a, b) {
   const out = {...a};
@@ -1132,14 +1171,14 @@ function merge(folder) {
     if (!byCode[c]) { foreign[c] = v; continue; }
     out.set(c, {fecha: String(v.fecha || ''), fotos: Array.isArray(v.fotos) ? v.fotos.map(String).slice(0, MAX_FOTOS) : [],
                 nota: String(v.nota || ''), lugares: Array.isArray(v.lugares) ? v.lugares.map(String).slice(0, MAX_LUG) : [],
-                fotosLugar: cleanFL(v.fotosLugar), notasLugar: cleanNL(v.notasLugar), ok: cleanOk(v.ok)});
+                fotosLugar: cleanFL(v.fotosLugar), notasLugar: cleanNL(v.notasLugar), ok: cleanOk(v.ok), rc: cleanRc(v.rc), de: cleanDe(v.de)});
   }
   for (const [c, v] of visits) {
     const f = out.get(c);
-    if (!f) out.set(c, {fecha: v.fecha || '', fotos: [...(v.fotos || [])], nota: v.nota || '', lugares: [...(v.lugares || [])], fotosLugar: cleanFL(v.fotosLugar), notasLugar: cleanNL(v.notasLugar), ok: cleanOk(v.ok)});
+    if (!f) out.set(c, {fecha: v.fecha || '', fotos: [...(v.fotos || [])], nota: v.nota || '', lugares: [...(v.lugares || [])], fotosLugar: cleanFL(v.fotosLugar), notasLugar: cleanNL(v.notasLugar), ok: cleanOk(v.ok), rc: cleanRc(v.rc), de: cleanDe(v.de)});
     else out.set(c, {fecha: f.fecha || v.fecha || '', fotos: [...new Set([...f.fotos, ...(v.fotos || [])])].slice(0, MAX_FOTOS),
                      nota: f.nota || v.nota || '', lugares: [...new Set([...f.lugares, ...(v.lugares || [])])].slice(0, MAX_LUG),
-                     fotosLugar: joinFL(f.fotosLugar, cleanFL(v.fotosLugar)), notasLugar: {...cleanNL(v.notasLugar), ...f.notasLugar}, ok: f.ok || cleanOk(v.ok)});
+                     fotosLugar: joinFL(f.fotosLugar, cleanFL(v.fotosLugar)), notasLugar: {...cleanNL(v.notasLugar), ...f.notasLugar}, ok: f.ok || cleanOk(v.ok), rc: cleanRc([...(f.rc || []), ...(v.rc || [])]), de: cleanDe({...(v.de || {}), ...(f.de || {})})});
   }
   return out;
 }
@@ -1154,6 +1193,7 @@ async function readVaultMeta(get) {
 async function connect(h) {
   const d = await resolveDir(h);
   closeLock(); dir = d; roFiles = null; pendingHandle = null;
+  if (h.isDrive && typeof recInit === 'function') recInit();
   dirLabel = (h.isDrive ? 'Google Drive · ' : '') + (d === h ? h.name : `${h.name} / ${d.name}`);
   await idbSet('carpeta', h.isDrive ? {drive: h.id, name: h.name} : h);
   pendingDrive = null;
@@ -1762,11 +1802,13 @@ function visitBox(m) {
         <div class="actions"><button class="btn main sm" data-savelug="${i}">Guardar</button><button class="btn sm" data-canlug>Cancelar</button></div></li>`; }
     const th = fl.map((name, j) => thumb(name, l, k++, `data-delfl="${i}:${j}"`)).join('') + busy(l)
       + (dir && fl.length + (upAt === l ? uploading : 0) < MAX_FL ? `<button class="th add" data-addfl="${i}" aria-label="Agregar fotos de ${esc(l)}" title="Agregar fotos de este lugar">+</button>` : '');
-    return `<li class="lug"><div class="lug-h"><strong>${esc(l)}</strong><span>${fl.length ? nFotos(fl.length) : ''}</span>
+    const de = (v.de || {})[l];   // recuerdo recibido: "❤️ de Raul" (o lo que eligió quien lo dejó)
+    return `<li class="lug"><div class="lug-h"><strong>${esc(l)}${de && (de.t || de.i) ? `<span class="lug-de">${esc([de.i, de.t].filter(Boolean).join(' '))}</span>` : ''}</strong><span>${fl.length ? nFotos(fl.length) : ''}</span>
         ${confirmLug === i ? `<span class="lug-c">¿Quitarlo con sus fotos? <button class="btn danger sm" data-rml="${i}" data-ok="1">Sí</button><button class="btn sm" data-nolug>No</button></span>`
           : `<button class="lug-x" data-editlug="${i}" aria-label="Editar ${esc(l)}" title="Editar nombre y nota">✎</button><button class="lug-x" data-rml="${i}" aria-label="Quitar ${esc(l)}" title="Quitar lugar">×</button>`}</div>
       ${nt ? `<p class="lug-n">${esc(nt)}</p>` : `<button class="lug-add" data-editlug="${i}">+ Agregar nota de este lugar</button>`}
-      ${th ? `<div class="thumbs sm">${th}</div>` : ''}</li>`;
+      ${th ? `<div class="thumbs sm">${th}</div>` : ''}
+      ${typeof recPuedo === 'function' && recPuedo() ? `<button class="lug-add rec-dar" data-recdar="${i}">💌 Dejar este recuerdo para alguien</button>` : ''}</li>`;
   }).join('');
   const gen = v.fotos.map((name, j) => thumb(name, '', j, `data-del="${j}"`)).join('') + busy(null)
     + (dir && n + (upAt === null ? uploading : 0) < MAX_FOTOS ? `<button class="th add" id="addPh" aria-label="Agregar fotos generales">+</button>` : '');
@@ -1852,13 +1894,15 @@ function saveLugar(code, i) {
   if (name !== old) { if (fl[old]) { fl[name] = fl[old]; delete fl[old]; } delete nl[old]; }
   if (note) nl[name] = note; else delete nl[name];
   editLug = -1;
-  setVisit(code, {...v, lugares: v.lugares.map((x, j) => j === i ? name : x), fotosLugar: fl, notasLugar: nl});
+  const de = {...(v.de || {})}; if (name !== old && de[old]) { de[name] = de[old]; delete de[old]; }
+  setVisit(code, {...v, lugares: v.lugares.map((x, j) => j === i ? name : x), fotosLugar: fl, notasLugar: nl, de});
 }
 async function removeLugar(code, i) {
   const v = visits.get(code); if (!v) return;
   const l = v.lugares[i], gone = flOf(v, l), fl = {...(v.fotosLugar || {})}, nl = {...(v.notasLugar || {})}; delete fl[l]; delete nl[l];
   editLug = -1;
-  setVisit(code, {...v, lugares: v.lugares.filter((_, j) => j !== i), fotosLugar: fl, notasLugar: nl});
+  const de = {...(v.de || {})}; delete de[l];
+  setVisit(code, {...v, lugares: v.lugares.filter((_, j) => j !== i), fotosLugar: fl, notasLugar: nl, de});
   for (const name of gone) await removeFile(name);    // borrar sus fotos de la carpeta
 }
 /* Notas: se guardan mientras escribes (una escritura por pausa, sin redibujar la ficha) */
@@ -1876,7 +1920,7 @@ $('#card').addEventListener('input', e => {
 function persist(code) { saveLocal(); writeJson(); }
 async function removeFile(name) { if (!dir) return; try { await dir.removeEntry(name); } catch(e) {} urlCache.delete(name); }
 function refreshAll() { paint(); card(); table(); progress(); bitacora(); if (!$('#lb').hidden) drawRec(); }
-function setVisit(code, v) { if (locked()) { openDlg('unlock'); return; } visits.set(code, v); confirmDel = false; confirmLug = -1; persist(code); pasUserAct = true; refreshAll(); }
+function setVisit(code, v) { if (locked()) { openDlg('unlock'); return; } const nuevo = !visits.has(code); visits.set(code, v); if (typeof recCheck === 'function') recCheck(code, nuevo); confirmDel = false; confirmLug = -1; persist(code); pasUserAct = true; refreshAll(); }
 async function removeVisit(code) {
   const v = visits.get(code); if (!v) return;
   visits.delete(code); confirmDel = false; tab = 'guia'; persist(code); refreshAll();
@@ -2070,6 +2114,7 @@ $('.log-sec').insertAdjacentHTML('afterend', `<section class="pas-sec" id="pasSe
   <div class="pas-sh"><h3 class="pas-h3">Sellos <small id="pasCount"></small></h3>
     <div class="pas-filt" role="group" aria-label="Filtrar sellos"><button data-pf="all" aria-pressed="true">Todos</button><button data-pf="got" aria-pressed="false">Conseguidos</button><button data-pf="todo" aria-pressed="false">Por conseguir</button></div></div>
   <div class="ok-panel" id="okPanel"></div>
+  <div class="rec-panel" id="recPanel" hidden></div>
   <div id="pasStamps"></div>
   <h3 class="pas-h3">Mis viajes por año</h3>
   <div class="pas-years" id="pasYears"></div>
@@ -2251,7 +2296,7 @@ let pasQ = [], pasBusy = false;
 function pasToast(s, up) { pasQ.push({s, up}); if (pasQ.length > 4) pasQ = pasQ.slice(-4); if (!pasBusy) pasNext(); }
 function pasNext() {
   /* Si está abierta la ventana Recuerdo o la presentación, el aviso espera para no tapar el contenido */
-  if (pasQ.length && (!$('#lb').hidden || !$('#show').hidden)) { pasBusy = true; setTimeout(pasNext, 700); return; }
+  if (pasQ.length && (!$('#lb').hidden || !$('#show').hidden || !$('#recPop').hidden || !$('#recDlg').hidden || !$('#recCarga').hidden)) { pasBusy = true; setTimeout(pasNext, 700); return; }
   const it = pasQ.shift(); if (!it) { pasBusy = false; return; }
   pasBusy = true; const {s, up} = it;
   const el = document.createElement('div'); el.className = 'pas-toast thud' + (up === 'oro' ? ' oro' : ''); el.setAttribute('role', 'status');
@@ -2259,7 +2304,7 @@ function pasNext() {
   el.innerHTML = `<div class="st-ring"><span class="st-sym">${s.sym}</span></div>
     <div><strong>${up === 'oro' ? '¡Sello dorado!' : up ? `¡Subiste a ${esc(s.lvlName)}!` : '¡Nuevo sello!'}</strong><span>${esc(s.name)}${s.sub ? ' · ' + esc(s.sub) : ''}</span></div>`;
   document.body.appendChild(el);
-  const tapa = () => !$('#lb').hidden || !$('#show').hidden;          // ¿hay una ventana encima del mapa?
+  const tapa = () => !$('#lb').hidden || !$('#show').hidden || !$('#recPop').hidden || !$('#recDlg').hidden || !$('#recCarga').hidden;          // ¿hay una ventana encima del mapa?
   const t0 = Date.now(); let fin = false;
   const efectos = setTimeout(() => { pasConfetti(getComputedStyle(el).getPropertyValue('--sc').trim() || 'var(--OR)'); pasVib([30, 50, 60]); pasSnd('win'); }, 450);   // cuando el sello "cae"
   /* Vigila cada 250 ms: si se abre la ventana Recuerdo o la presentación mientras el aviso está en pantalla,
@@ -2655,7 +2700,7 @@ function pasaporte() {
   const nv = new Map(pasStamps(Lv, {fotos: Lv.reduce((s, x) => s + allPhotos(x.v).length, 0), lug: Lv.reduce((s, x) => s + (x.v.lugares || []).length, 0),
     notas: Lv.filter(x => (x.v.nota || '').trim()).length, zones: new Set(Lv.map(x => pxZone(x.m))), yKeys: Object.keys(yv)}).map(s => [s.id, s.lvl]));
   for (const s of S) s.ok = s.lvl > 0 && (nv.get(s.id) || 0) >= s.lvl;
-  pasRender(S); okPanel();
+  pasRender(S); okPanel(); if (typeof recPanel === 'function') recPanel();
   $('#tabN1').textContent = $('#pasCount').textContent.replace(/^·\s*/, '');   // contador en la pestaña
   if (typeof album === 'function') album();
 
@@ -2790,6 +2835,230 @@ $('#pasP2').addEventListener('keydown', e => {
   if (l && e.target === l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); albFlip(l); }
 });
 pasTabSet(pasTab);
+
+/* ===== Recuerdos para otros: un lugar con nota y fotos que le llega a otra persona ===== */
+/* Regla: A = solo estos correos pueden dejar recuerdos (y solo de ellos se aceptan); B = todos: true */
+const REC_REGLA = {todos: false, autores: ['raulalberto0652@gmail.com']};
+const REC_CARPETA = 'Recuerdos del mapa', REC_MAX_FOTOS = 6, REC_ICONOS = ['💌', '❤️', '⭐', '🙂', '🎒', '📸', '🌄', ''];
+let gMe = '', gMeNombre = '';      // cuenta de Google conectada
+let recIdx = [], recT = 0;         // recuerdos compartidos conmigo (de autores permitidos)
+let recMios = null;                // recuerdos que yo he dejado (solo autores)
+let recCola = Promise.resolve(), recConfirm = '';
+const recAutorOk = e => REC_REGLA.todos || REC_REGLA.autores.map(x => x.toLowerCase()).includes(String(e || '').toLowerCase());
+const recPuedo = () => !!(dir && dir.isDrive && gTok && gMe && recAutorOk(gMe));
+const recQ = `properties has { key='mapaRecuerdo' and value='1' } and trashed=false`;
+/* Listar con los datos que da Google: dueño, propiedades y fechas */
+async function recList(q) {
+  let out = [], pt = '';
+  do {
+    const r = await (await gApi(`${GD}?q=${encodeURIComponent(q)}&fields=${encodeURIComponent('nextPageToken,files(id,name,properties,owners(emailAddress,displayName),createdTime,modifiedTime)')}&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true${pt ? '&pageToken=' + encodeURIComponent(pt) : ''}`)).json();
+    out = out.concat(r.files || []); pt = r.nextPageToken || '';
+  } while (pt);
+  return out;
+}
+/* Al conectar Drive: quién soy y qué recuerdos hay para mí */
+async function recInit() {
+  try {
+    const u = (await (await gApi('https://www.googleapis.com/drive/v3/about?fields=' + encodeURIComponent('user(emailAddress,displayName)'))).json()).user || {};
+    gMe = String(u.emailAddress || '').toLowerCase(); gMeNombre = String(u.displayName || '').split(' ')[0];
+    await recIndex(); if (recPuedo()) await recCargarMios();
+  } catch (e) {}
+  card(); recPanel();
+}
+async function recIndex() {
+  recT = Date.now();
+  const fs = await recList(`sharedWithMe and ${recQ}`);
+  /* Se acepta solo si el DUEÑO del archivo (lo dice Google, no el archivo) es un autor permitido */
+  recIdx = fs.filter(f => (f.owners || []).some(o => recAutorOk(o.emailAddress)) && f.properties && byCode[f.properties.muni])
+             .map(f => ({id: f.id, muni: f.properties.muni}));
+}
+async function recCargarMios() { recMios = await recList(`'me' in owners and ${recQ}`); }
+
+/* ----- Entrega: al guardar la visita de un municipio con recuerdos pendientes ----- */
+function recCheck(code, nuevo) {
+  if (!dir || !dir.isDrive || !gTok || locked()) return;
+  recCola = recCola.then(async () => {
+    if (nuevo || Date.now() - recT > 120000) { try { await recIndex(); } catch (e) { return; } }   // municipio recién marcado: preguntar a Google ya
+    const v = visits.get(code); if (!v) return;
+    for (const r of recIdx.filter(r => r.muni === code && !(v.rc || []).includes(r.id))) await recEntregar(code, r);
+  });
+}
+async function recEntregar(code, r) {
+  const m = byCode[code]; $('#recCarga').hidden = false;
+  try {
+    const d = await (await gApi(`${GD}/${r.id}?alt=media&supportsAllDrives=true`)).json();
+    const v0 = visits.get(code); if (!v0 || (v0.rc || []).includes(r.id)) return;
+    let lugar = String(d.lugar || '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Recuerdo';
+    const ya = (v0.lugares || []).find(x => x.toLowerCase() === lugar.toLowerCase()); if (ya) lugar = ya;
+    const cabe = ya || (v0.lugares || []).length < MAX_LUG;
+    const blobs = (Array.isArray(d.fotos) ? d.fotos : []).slice(0, REC_MAX_FOTOS).map(f => new Blob([unb64(String(f))], {type: 'image/jpeg'}));
+    const ids = [];
+    if (cabe) for (const b of blobs) { const name = vault ? randName() : await uniqueName(m, v0.fecha, 'jpg', lugar); await saveFile(name, b); ids.push(name); }
+    const v = visits.get(code), nota = String(d.nota || '').slice(0, 2000);
+    const nl = {...(v.notasLugar || {})}, de = {...(v.de || {})}, et = d.etiqueta || {};
+    if (cabe && nota) nl[lugar] = nl[lugar] && nl[lugar] !== nota ? `${nl[lugar]}\n\n${nota}` : nota;
+    if (cabe && (et.t || et.i)) de[lugar] = {t: String(et.t || '').slice(0, 40), i: String(et.i || '').slice(0, 4)};
+    setVisit(code, {...v, lugares: cabe && !ya ? [...(v.lugares || []), lugar] : v.lugares, notasLugar: nl, de,
+      fotosLugar: cabe ? {...(v.fotosLugar || {}), [lugar]: [...flOf(v, lugar), ...ids]} : v.fotosLugar, rc: [...(v.rc || []), r.id]});
+    $('#recCarga').hidden = true;
+    await recMostrar(d, lugar, m, blobs, cabe);
+  } catch (e) { /* sin internet o archivo retirado: se intenta la próxima vez */ }
+  finally { $('#recCarga').hidden = true; }
+}
+/* Ventana que ve quien recibe; espera a que la cierre antes de mostrar el siguiente */
+function recMostrar(d, lugar, m, blobs, cabe) {
+  return new Promise(res => {
+    const urls = blobs.map(b => URL.createObjectURL(b));
+    $('#recPopT').textContent = String(d.titulo || `Alguien quiere recordarte cuando visitaron ${lugar} en ${m.label}`).slice(0, 200);
+    $('#recPopL').textContent = String(d.firma || '').trim().slice(0, 1).toUpperCase() || '♥';
+    $('#recPopF').innerHTML = urls.map(u => `<img src="${u}" alt="Foto de ${esc(lugar)}">`).join('');
+    $('#recPopN').textContent = String(d.nota || '');
+    $('#recPopP').textContent = cabe ? `📍 Se agregó «${lugar}» a tu visita de ${m.label}` : 'Tu visita ya tiene el máximo de lugares';
+    $('#recPop').hidden = false; $('#recPopOk').focus();
+    recPopFin = () => { $('#recPop').hidden = true; urls.forEach(u => URL.revokeObjectURL(u)); recPopFin = null; res(); };
+  });
+}
+let recPopFin = null;
+
+/* ----- Autor: preparar, editar y retirar recuerdos ----- */
+const recB64 = async blob => b64(new Uint8Array(await blob.arrayBuffer()));
+async function recFotoBlob(name) {   // la foto tal como se ve (descifrada si la carpeta tiene contraseña)
+  const f = await fileOf(name);
+  return name.endsWith('.bin') && vault ? new Blob([await unseal(vault.key, await f.arrayBuffer())], {type: 'image/jpeg'}) : f;
+}
+let recForm = null;   // {code, lugar, id?, fotos:[{url, get()}]}
+async function recAbrir(code, i) {   // nuevo recuerdo desde el lugar i de mi visita
+  const v = visits.get(code), lugar = (v.lugares || [])[i], m = byCode[code]; if (!lugar) return;
+  const nombre = (() => { try { return localStorage.getItem('recFirma') || gMeNombre || ''; } catch (e) { return gMeNombre; } })();
+  const fotos = [];
+  for (const n of flOf(v, lugar)) { try { const b = await recFotoBlob(n); fotos.push({url: URL.createObjectURL(b), get: () => recB64(b), on: fotos.length < REC_MAX_FOTOS}); } catch (e) {} }
+  recForm = {code, lugar, fotos};
+  recDibujar({para: '', firma: nombre, titulo: `${nombre || 'Raul'} quiere recordarte cuando visitaron ${lugar} en ${m.label}`,
+              nota: nlOf(v, lugar), et: {t: `de ${nombre || 'Raul'}`, i: '💌'}});
+}
+async function recEditar(id) {   // abrir uno que ya dejé, con su contenido guardado
+  try {
+    const d = await (await gApi(`${GD}/${id}?alt=media&supportsAllDrives=true`)).json();
+    const fotos = (d.fotos || []).map(f => { const b = new Blob([unb64(f)], {type: 'image/jpeg'}); return {url: URL.createObjectURL(b), get: async () => f, on: true}; });
+    recForm = {code: d.muni, lugar: d.lugar, id, fotos};
+    recDibujar({para: d.para, firma: d.firma, titulo: d.titulo, nota: d.nota, et: d.etiqueta || {t: '', i: ''}});
+  } catch (e) { recConfirm = ''; recPanelMsg('No se pudo abrir ese recuerdo (¿sin internet?).'); }
+}
+function recDibujar(x) {
+  const m = byCode[recForm.code], ed = !!recForm.id;
+  $('#recDlgBox').innerHTML = `<h2>💌 ${ed ? 'Editar recuerdo' : 'Recuerdo para alguien'}</h2>
+    <p class="rec-ayuda">${esc(m ? m.label : '')} · ${esc(recForm.lugar)}. Se guarda en tu Drive y se comparte <b>solo</b> con ese correo, sin aviso. Le aparecerá cuando marque ${esc(m ? m.label : 'el municipio')} como conocido.</p>
+    <label>Para (correo de Google)<input id="recPara" type="email" autocomplete="off" value="${esc(x.para)}" ${ed ? 'disabled' : ''} placeholder="nombre@gmail.com"></label>
+    <label>Tu nombre (va en el sello de la ventana)<input id="recFirma" maxlength="30" value="${esc(x.firma)}"></label>
+    <label>Encabezado de la ventana<input id="recTit" maxlength="200" value="${esc(x.titulo)}"></label>
+    <label>Nota<textarea id="recNota" maxlength="2000">${esc(x.nota)}</textarea></label>
+    <div class="rec-2"><label>Cómo aparece en su lugar<input id="recEtT" maxlength="40" value="${esc(x.et.t || '')}" placeholder="Ej.: de Raul (o vacío)"></label>
+      <label>Ícono<select id="recEtI">${REC_ICONOS.map(i => `<option value="${i}" ${i === (x.et.i || '') ? 'selected' : ''}>${i || 'Ninguno'}</option>`).join('')}</select></label></div>
+    <label>Fotos que le llegan (máximo ${REC_MAX_FOTOS})</label>
+    ${recForm.fotos.length ? `<div class="rec-fotos">${recForm.fotos.map((f, k) => `<label><input type="checkbox" data-recf="${k}" ${f.on ? 'checked' : ''}><img src="${f.url}" alt="Foto ${k + 1}"></label>`).join('')}</div>`
+      : '<p class="rec-ayuda">Este lugar no tiene fotos: le llegará solo la nota.</p>'}
+    <p class="dlg-err" id="recErr"></p>
+    <div class="actions"><button class="btn main" id="recGuardar">${ed ? 'Guardar cambios' : 'Guardar y compartir'}</button><button class="btn" data-recno>Cancelar</button></div>`;
+  $('#recDlg').hidden = false; (ed ? $('#recNota') : $('#recPara')).focus();
+}
+function recCerrar() { $('#recDlg').hidden = true; if (recForm) recForm.fotos.forEach(f => URL.revokeObjectURL(f.url)); recForm = null; }
+async function recCarpeta() {   // carpeta "Recuerdos del mapa" en Mi unidad (se crea la primera vez)
+  const ya = await gList(`'root' in parents and name='${REC_CARPETA}' and mimeType='${FOLDER}' and trashed=false`);
+  if (ya.length) return ya[0].id;
+  return (await (await gApi(`${GD}?fields=id&supportsAllDrives=true`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name: REC_CARPETA, mimeType: FOLDER, parents: ['root']})})).json()).id;
+}
+function recMultipart(meta, text) {   // cuerpo multipart: metadatos + contenido
+  const b = 'rec' + Math.random().toString(36).slice(2);
+  return {b, body: new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n`, text, `\r\n--${b}--`])};
+}
+async function recGuardar() {
+  const f = recForm, err = t => { $('#recErr').textContent = t; }; if (!f) return;
+  const para = ($('#recPara').value || '').trim().toLowerCase(), firma = $('#recFirma').value.trim();
+  if (!f.id && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) { err('Escribe el correo de Google de esa persona.'); return; }
+  if (!f.id && para === gMe) { err('Ese es tu propio correo.'); return; }
+  const sel = [...document.querySelectorAll('[data-recf]:checked')].map(i => f.fotos[+i.dataset.recf]);
+  if (sel.length > REC_MAX_FOTOS) { err(`Elige máximo ${REC_MAX_FOTOS} fotos.`); return; }
+  $('#recGuardar').disabled = true; err('Guardando…');
+  try {
+    try { localStorage.setItem('recFirma', firma); } catch (e) {}
+    const d = {app: 'Mapa de viajes', tipo: 'recuerdo', v: 1, muni: f.code, lugar: f.lugar, para: f.id ? undefined : para, firma,
+               titulo: $('#recTit').value.trim(), nota: $('#recNota').value.trim(), etiqueta: {t: $('#recEtT').value.trim(), i: $('#recEtI').value},
+               fotos: [], creado: new Date().toISOString()};
+    for (const x of sel) d.fotos.push(await x.get());
+    if (f.id) {   // editar: se cambia el contenido; el correo y el permiso siguen igual
+      const old = (recMios || []).find(r => r.id === f.id); d.para = old && old.properties ? old.properties.para : '';
+      const {b, body} = recMultipart({}, JSON.stringify(d));
+      await gApi(`${GU}/${f.id}?uploadType=multipart&supportsAllDrives=true`, {method: 'PATCH', headers: {'Content-Type': `multipart/related; boundary=${b}`}, body});
+    } else {
+      const carpeta = await recCarpeta(), m = byCode[f.code];
+      const meta = {name: `Recuerdo · ${m.label} · ${f.lugar} · para ${para}.json`, mimeType: 'application/json', parents: [carpeta],
+                    properties: {mapaRecuerdo: '1', muni: f.code, lugar: f.lugar.slice(0, 60), para}};
+      const {b, body} = recMultipart(meta, JSON.stringify(d));
+      const nuevo = await (await gApi(`${GU}?uploadType=multipart&fields=id&supportsAllDrives=true`, {method: 'POST', headers: {'Content-Type': `multipart/related; boundary=${b}`}, body})).json();
+      try {   // compartir solo con ese correo, sin correo de aviso de Google
+        await gApi(`${GD}/${nuevo.id}/permissions?sendNotificationEmail=false&supportsAllDrives=true`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({type: 'user', role: 'reader', emailAddress: para})});
+      } catch (e) {   // si no se pudo compartir, no se deja un archivo a medias
+        await gApi(`${GD}/${nuevo.id}?supportsAllDrives=true`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trashed: true})}).catch(() => {});
+        throw new Error('compartir');
+      }
+    }
+    recCerrar(); await recCargarMios(); recPanel();
+    storeMsg = f.id ? 'Recuerdo actualizado.' : `💌 Recuerdo guardado y compartido solo con ${para}. Le aparecerá cuando complete ${byCode[f.code].label}.`; card();
+  } catch (e) {
+    $('#recGuardar').disabled = false;
+    err(e.message === 'compartir' ? 'Google no dejó compartirlo con ese correo. Revisa que sea una cuenta de Google.' : e.auth ? 'Tu sesión de Google venció: reconecta y vuelve a intentar.' : 'No se pudo guardar (¿sin internet?).');
+  }
+}
+async function recRetirar(id) {
+  try { await gApi(`${GD}/${id}?supportsAllDrives=true`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trashed: true})});
+    recConfirm = ''; await recCargarMios(); recPanel(); recPanelMsg('Recuerdo retirado (queda en la papelera de tu Drive 30 días).'); }
+  catch (e) { recPanelMsg('No se pudo retirar (¿sin internet?).'); }
+}
+/* Panel "Recuerdos para otros" en el pasaporte (solo autores) */
+function recPanel() {
+  const el = $('#recPanel'); if (!el) return;
+  if (!recPuedo()) { el.hidden = true; return; }
+  el.hidden = false;
+  const L = recMios || [], fecha = t => t ? new Date(t).toLocaleDateString('es-CO', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+  el.innerHTML = `<h3>💌 Recuerdos para otros</h3>
+    ${L.length ? L.map(r => { const p = r.properties || {}, m = byCode[p.muni];
+      return `<div class="rec-item"><span><b>${esc(p.para || '')}</b><small>${esc(m ? m.label : '')} · ${esc(p.lugar || '')} · compartido el ${fecha(r.createdTime)}</small></span>
+        <span class="actions">${recConfirm === r.id ? `¿Retirarlo? <button class="btn danger sm" data-recret="${r.id}">Sí</button><button class="btn sm" data-recconf="">No</button>`
+          : `<button class="btn sm" data-receditar="${r.id}">Editar</button><button class="btn sm" data-recconf="${r.id}">Retirar</button>`}</span></div>`; }).join('')
+      : '<p class="rec-ayuda">Aún no has dejado recuerdos. Abre un municipio que conozcas y, en uno de sus lugares, toca «💌 Dejar este recuerdo para alguien».</p>'}
+    <p class="rec-ayuda" id="recPanelMsg">Si ya lo recibió, retirarlo no lo borra de su mapa: es su copia.</p>`;
+}
+function recPanelMsg(t) { const p = $('#recPanelMsg'); if (p) p.textContent = t; }
+
+/* Elementos de pantalla y eventos */
+document.body.insertAdjacentHTML('beforeend', `
+  <div class="dlg" id="recDlg" hidden role="dialog" aria-modal="true" aria-label="Recuerdo para alguien"><div class="dlg-box" id="recDlgBox"></div></div>
+  <div id="recCarga" hidden role="status"><div><span class="rec-giro"></span>Guardando tu visita y buscando recuerdos…</div></div>
+  <div id="recPop" hidden role="dialog" aria-modal="true" aria-labelledby="recPopT"><div class="rec-pop">
+    <div class="rec-cab"><span class="lacre" id="recPopL" aria-hidden="true"></span><p id="recPopT"></p></div>
+    <div class="fotos" id="recPopF"></div><p class="nota" id="recPopN"></p>
+    <div class="pie"><span id="recPopP"></span><button id="recPopOk">¡Gracias!</button></div></div></div>`);
+$('#recDlg').addEventListener('click', e => {
+  if (e.target.closest('[data-recno]') || e.target.id === 'recDlg') { recCerrar(); return; }
+  if (e.target.closest('#recGuardar')) recGuardar();
+});
+$('#recDlg').addEventListener('change', e => {   // no más de REC_MAX_FOTOS marcadas
+  if (e.target.dataset.recf !== undefined && document.querySelectorAll('[data-recf]:checked').length > REC_MAX_FOTOS) e.target.checked = false;
+});
+$('#recPop').addEventListener('click', e => { if (e.target.id === 'recPopOk' && recPopFin) recPopFin(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#recPop').hidden && recPopFin) recPopFin(); else if (!$('#recDlg').hidden) recCerrar();
+});
+document.addEventListener('click', e => {
+  const c = s => e.target.closest(s); let b;
+  if ((b = c('[data-recdar]'))) { recAbrir(selected, +b.dataset.recdar); return; }
+  if ((b = c('[data-receditar]'))) { recEditar(b.dataset.receditar); return; }
+  if ((b = c('[data-recconf]'))) { recConfirm = b.dataset.recconf; recPanel(); return; }
+  if ((b = c('[data-recret]'))) recRetirar(b.dataset.recret);
+});
 
 /* ---------- Modo presentación: tus viajes en pantalla completa ---------- */
 document.body.insertAdjacentHTML('beforeend', `<div class="show" id="show" hidden role="dialog" aria-modal="true" aria-label="Presentación de mis viajes">
