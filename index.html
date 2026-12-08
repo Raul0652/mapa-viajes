@@ -674,6 +674,14 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
   background:var(--soft);color:var(--ink);font:600 13.5px var(--f-sans);text-decoration:none}
 .lug-add.rec-dar:hover{border-color:var(--ink)}
 #recModo[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* ===== Ajustes 3.11.1 (3): flecha antes del año y pestañas que no se encogen ===== */
+.bit-t::after{content:none}
+.bit-t::before{content:'▾';flex:none;color:var(--muted);transition:transform .2s;align-self:center}   /* abrir / plegar, siempre junto al año */
+.bit-y:not(.open) .bit-t::before{transform:rotate(-90deg)}
+.bit-t span{min-width:0}
+@media(max-width:520px){.bit-t{flex-wrap:nowrap;align-items:center}.bit-t span{font-size:13px;line-height:1.3}}
+.pas-tabs button{flex:none}.pas-tabs .n{white-space:nowrap}   /* "23 de 259" dentro de su marco */
+#card [data-tab]{scroll-margin-top:72px}
 /* ===== FIN EXTRA ===== */
 /* ===== Celular: encabezado del recuerdo y recorrido sin lugares ===== */
 @media(max-width:600px){.rc-h{flex-wrap:wrap}.rc-h .actions{width:100%;flex-direction:row}.rc-h h2{font-size:24px}}
@@ -2111,7 +2119,9 @@ $('#lbP').onclick = () => { lbI--; showRecPhoto(); };
 $('#lbNx').onclick = () => { lbI++; showRecPhoto(); };
 $('#rcEdit').onclick = () => {   // ir a la ficha, pestaña "Mi visita"
   const code = lbCode; closeLb(); tab = 'visita'; select(code);
-  $('#map').scrollIntoView({behavior: 'smooth', block: 'start'});
+  /* celular: directo a la pestaña "Mi visita" de la ficha (está debajo del mapa); PC: ficha y mapa lado a lado */
+  const dest = innerWidth <= 900 ? ($('#card [data-tab="visita"]') || $('#card')) : ($('#stage') || $('#map'));
+  dest.scrollIntoView({behavior: 'smooth', block: 'start'});
 };
 $('#lb').addEventListener('click', e => {
   if (e.target.id === 'lb') { closeLb(); return; }                 // clic fuera de la ventana
