@@ -629,6 +629,16 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
 .rec-panel h3{margin:0;font-size:16px}.rec-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
 .rec-item small{display:block;color:var(--muted)}.rec-item .actions{display:flex;gap:6px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.rec-pop,.rec-giro{animation:none}}
+/* ===== Zona encendida: conocidos en color intenso (estilos) ===== */
+.mp.k:not(.sel){stroke:light-dark(#FFFFFF,rgba(255,255,255,.8));stroke-width:1.6}
+.mp.k:not(.sel):hover{stroke:var(--ink);stroke-width:1.8}
+.mp.k:not(.sel):focus-visible{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}
+.mp.nuevo{animation:mpEnciende 1.2s ease-out}   /* recién marcado como conocido */
+@keyframes mpEnciende{0%{filter:brightness(1.8) drop-shadow(0 0 6px #fff)}100%{filter:none}}
+.brillos{pointer-events:none}
+.okc{fill:#FFD65A;stroke:#7A4E00;stroke-width:.8;paint-order:stroke;text-anchor:middle;pointer-events:none;vector-effect:non-scaling-stroke;animation:okTitila 2.6s ease-in-out infinite}
+@keyframes okTitila{0%,100%{opacity:.45}50%{opacity:1}}   /* titila en su sitio: solo cambia el brillo */
+@media (prefers-reduced-motion:reduce){.okc,.mp.nuevo{animation:none}.brillos{display:none}}
 /* ===== FIN EXTRA ===== */
 /* ===== Celular: encabezado del recuerdo y recorrido sin lugares ===== */
 @media(max-width:600px){.rc-h{flex-wrap:wrap}.rc-h .actions{width:100%;flex-direction:row}.rc-h h2{font-size:24px}}
@@ -718,7 +728,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     </div>
   </section>
   <p class="foot">Límites municipales y departamentales: DANE (Marco Geoestadístico) e IGAC; San Andrés y Providencia se muestran en un recuadro ampliado. Población: proyección DANE 2026. Tus visitas, fotos y notas quedan en la carpeta que elijas (subcarpeta de fotos), cifradas si les pones contraseña; copia esa carpeta junto con este archivo para llevártelos. Fichas turísticas completas por ahora solo en Antioquia: tiempos en carro, clima, altitud y atractivos son aproximados; fiestas según la Gobernación y prensa regional. Tiempos y distancias por carretera desde Medellín hasta cada cabecera: calculados con OSRM sobre OpenStreetMap; fuera de Antioquia el tiempo es una estimación ajustada a vías de montaña (pueden variar según la ruta y el tráfico); confirma vías y situación de orden público antes de viajar.</p>
-  <p class="ver">Versión 3.10.0 · 7 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
+  <p class="ver">Versión 3.11.0 · 7 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
 </div>
 
 <!-- Visor de fotos a pantalla completa -->
@@ -1447,11 +1457,13 @@ subCenter.VA = [byCode['05001'].c[0]-3, byCode['05001'].c[1]+1.5]; // el Valle e
 const [ix, iy, iw, ih] = G.inset;
 svg.innerHTML = `
   <defs><pattern id="hx" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-    <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="2.2" opacity=".55"/></pattern></defs>
+    <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="2.2" opacity=".55"/></pattern>
+    <linearGradient id="bri0" x1="-1" y1="0" x2="-.4" y2=".6"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animate attributeName="x1" values="-1;2;2" keyTimes="0;.3;1" dur="8s" begin="0s" repeatCount="indefinite"/><animate attributeName="x2" values="-.4;2.6;2.6" keyTimes="0;.3;1" dur="8s" begin="0s" repeatCount="indefinite"/></linearGradient><linearGradient id="bri1" x1="-1" y1="0" x2="-.4" y2=".6"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animate attributeName="x1" values="-1;2;2" keyTimes="0;.3;1" dur="8s" begin="2s" repeatCount="indefinite"/><animate attributeName="x2" values="-.4;2.6;2.6" keyTimes="0;.3;1" dur="8s" begin="2s" repeatCount="indefinite"/></linearGradient><linearGradient id="bri2" x1="-1" y1="0" x2="-.4" y2=".6"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animate attributeName="x1" values="-1;2;2" keyTimes="0;.3;1" dur="8s" begin="4s" repeatCount="indefinite"/><animate attributeName="x2" values="-.4;2.6;2.6" keyTimes="0;.3;1" dur="8s" begin="4s" repeatCount="indefinite"/></linearGradient><linearGradient id="bri3" x1="-1" y1="0" x2="-.4" y2=".6"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animate attributeName="x1" values="-1;2;2" keyTimes="0;.3;1" dur="8s" begin="6s" repeatCount="indefinite"/><animate attributeName="x2" values="-.4;2.6;2.6" keyTimes="0;.3;1" dur="8s" begin="6s" repeatCount="indefinite"/></linearGradient></defs>
   <rect class="inset" x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="4"/>
   <text class="inset-t" x="${ix + iw/2}" y="${iy + 11}">San Andrés y Prov.</text>
   <g id="gD">${DP.map(d => `<path class="dpf" id="d${d.code}" data-d="${d.code}" d="${d.d}"/>`).join('')}</g>
   <g id="gM">${M.map(m => `<path class="mp" id="p${m.code}" data-c="${m.code}" d="${m.d}" tabindex="0" role="button" aria-label="${esc(placeName(m))}"/>`).join('')}</g>
+  <g id="gB" class="brillos" aria-hidden="true"></g>
   <g id="gH" class="hatch" style="color:var(--ink)"></g>
   <g id="gDL">${DP.map(d => `<path class="dpl" data-d="${d.code}" d="${d.d}" aria-label="${esc(d.label)}"/>`).join('')}</g>
   <path id="route" class="route" d=""/>
@@ -1469,8 +1481,8 @@ const pctColor = b => b === 0 ? 'var(--soft)' : `var(--t${b})`;
 /* Color de un municipio en la vista de departamento */
 function fillFor(m) {
   if (mode === 'time' && m.rich) { const b = tBucket(m.h); return b === 'x' ? 'var(--tx)' : `var(--t${b})`; }
-  if (mode === 'seen') return seen.has(m.code) ? `var(--${colKey(m)})` : 'var(--soft)';
-  return `color-mix(in srgb, var(--${colKey(m)}) ${seen.has(m.code)?78:42}%, var(--surface))`;
+  if (mode === 'seen') return seen.has(m.code) ? kTono(m, colKey(m)) : 'var(--soft)';
+  return seen.has(m.code) ? kTono(m, colKey(m)) : `color-mix(in srgb, var(--${colKey(m)}) 30%, var(--surface))`;
 }
 function paint() {
   const co = view === 'co';
@@ -1490,7 +1502,8 @@ function paint() {
     p.classList.toggle('dim', !co && !!subFilter && m.sub !== subFilter);
   }
   /* Rayado sobre los conocidos (vista de departamento) */
-  $('#gH').innerHTML = co || mode === 'seen' ? '' : M.filter(m => m.dp === view && seen.has(m.code)).map(m => `<path d="${m.d}" fill="url(#hx)"/>`).join('');
+  /* Zona encendida: conocidos en color intenso */ kPintar(co ? M.filter(m => seen.has(m.code)) : M.filter(m => m.dp === view), !co && mode !== 'time');
+  $('#gH').innerHTML = co || mode !== 'time' ? '' : M.filter(m => m.dp === view && seen.has(m.code)).map(m => `<path d="${m.d}" fill="url(#hx)"/>`).join('');
   $('#gH').insertAdjacentHTML('beforeend', okOutline(co ? M.filter(m => seen.has(m.code)) : M.filter(m => m.dp === view)));   // contorno dorado: visitas comprobadas
   legend(); labels();
 }
@@ -1519,7 +1532,7 @@ function legend() {
         const ms = d.ms.filter(m => m.sub === k), s = ms.filter(m => seen.has(m.code)).length;
         return `<button class="chip" data-s="${k}" aria-pressed="${subFilter===k}"><i style="background:var(--${subCol(k)})"></i>${SUBS[k]} <b>${mode==='seen' ? s+'/' : ''}${ms.length}</b></button>`;
       }).join('');
-    N.textContent = mode === 'seen' ? 'En color, los municipios que ya conoces; en gris, los que faltan.' : 'Toca una subregión para acercarte. Los rayados son los que ya conoces.';
+    N.textContent = mode === 'seen' ? 'En color, los municipios que ya conoces; en gris, los que faltan.' : 'Toca una subregión para acercarte. Los de color intenso son los que ya conoces.';
     return;
   }
   const s = visitedIn(d);
@@ -1808,7 +1821,7 @@ function visitBox(m) {
           : `<button class="lug-x" data-editlug="${i}" aria-label="Editar ${esc(l)}" title="Editar nombre y nota">✎</button><button class="lug-x" data-rml="${i}" aria-label="Quitar ${esc(l)}" title="Quitar lugar">×</button>`}</div>
       ${nt ? `<p class="lug-n">${esc(nt)}</p>` : `<button class="lug-add" data-editlug="${i}">+ Agregar nota de este lugar</button>`}
       ${th ? `<div class="thumbs sm">${th}</div>` : ''}
-      ${typeof recPuedo === 'function' && recPuedo() ? `<button class="lug-add rec-dar" data-recdar="${i}">💌 Dejar este recuerdo para alguien</button>` : ''}</li>`;
+      ${typeof recPuedo === 'function' && recPuedo() ? `<button class="lug-add rec-dar" data-recdar="${i}">🎁 Dejar este recuerdo para alguien</button>` : ''}</li>`;
   }).join('');
   const gen = v.fotos.map((name, j) => thumb(name, '', j, `data-del="${j}"`)).join('') + busy(null)
     + (dir && n + (upAt === null ? uploading : 0) < MAX_FOTOS ? `<button class="th add" id="addPh" aria-label="Agregar fotos generales">+</button>` : '');
@@ -2518,8 +2531,26 @@ function okPanel() {
       <li><b>Con mis fotos originales:</b> elige fotos de tus viajes desde la galería del celular; si traen ubicación GPS, se comprueban las visitas de esos pueblos. Las fotos no se guardan ni se suben. ${esc(OK_CAM)}</li>
       <li><b>Historial de Google Maps:</b> si tenías activada la Cronología de Google Maps, expórtala y elige el archivo .json. En el celular: Google Maps → tu foto de perfil → Tu cronología → menú ⋮ → Exportar datos de Cronología (el nombre puede variar según la versión). Si la tenías antes de 2024, también sirve el archivo de takeout.google.com (Historial de ubicaciones). Se comprueban las visitas cuya fecha coincide (±3 días).</li></ul></details>`;
 }
+/* ===== Zona encendida: conocidos en color intenso ===== */
+function kT(m) { return (parseInt(m.code, 10) * 7) % 4; }   // matiz 0-3 de cada municipio (fijo), para que los vecinos no queden iguales
+/* Color intenso de un municipio conocido: el de su zona, un poco más oscuro o más claro según su matiz */
+function kTono(m, z) { const t = kT(m); return t === 0 ? `var(--${z})` : `color-mix(in srgb, var(--${z}) ${[0, 82, 85, 92][t]}%, ${t === 2 ? '#fff' : '#000'})`; }
+var kPrev = null;   // (var: se usa desde el primer dibujo del mapa) conocidos de la vez anterior, para "encender" el recién marcado
+/* Marca la clase .k, enciende los nuevos y dibuja el brillo de cada conocido */
+function kPintar(lista, activos) {
+  const nuevos = kPrev ? [...visits.keys()].filter(c => !kPrev.has(c)) : []; kPrev = new Set(visits.keys());   // seen no es un Set: se usan las claves de visits
+  for (const m of lista) {
+    const p = document.getElementById('p' + m.code); if (!p) continue;
+    p.classList.toggle('k', activos && seen.has(m.code));
+    if (nuevos.length <= 3 && nuevos.includes(m.code)) { p.classList.remove('nuevo'); void p.getBBox(); p.classList.add('nuevo'); setTimeout(() => p.classList.remove('nuevo'), 1300); }
+  }
+  $('#gB').innerHTML = activos ? lista.filter(m => seen.has(m.code)).map(m => `<path d="${m.d}" fill="url(#bri${kT(m)})"/>`).join('') : '';
+}
 function okOutline(list) {                                             // contorno dorado de los municipios comprobados
-  return list.filter(m => { const v = visits.get(m.code); return v && v.ok; }).map(m => `<path class="okp" d="${m.d}"/>`).join('');
+  return list.filter(m => { const v = visits.get(m.code); return v && v.ok; }).map(m => {
+    const [x, y, w, h] = m.bb, s = Math.min(Math.min(w, h) * .42, 22), [cx, cy] = Array.isArray(m.c) ? m.c : [x + w / 2, y + h / 2];
+    return `<path class="okp" d="${m.d}"/><text class="okc" x="${cx.toFixed(1)}" y="${(cy + s * .35).toFixed(1)}" font-size="${s.toFixed(1)}">✦</text>`;   // estrellita dorada
+  }).join('');
 }
 /* Entradas de archivos (fotos originales y historial) y botones */
 document.body.insertAdjacentHTML('beforeend', '<input type="file" id="okIn" accept="image/*" multiple hidden><input type="file" id="okG" accept=".json,application/json" hidden>');
@@ -2839,7 +2870,7 @@ pasTabSet(pasTab);
 /* ===== Recuerdos para otros: un lugar con nota y fotos que le llega a otra persona ===== */
 /* Regla: A = solo estos correos pueden dejar recuerdos (y solo de ellos se aceptan); B = todos: true */
 const REC_REGLA = {todos: false, autores: ['raulalberto0652@gmail.com']};
-const REC_CARPETA = 'Recuerdos del mapa', REC_MAX_FOTOS = 6, REC_ICONOS = ['💌', '❤️', '⭐', '🙂', '🎒', '📸', '🌄', ''];
+const REC_CARPETA = 'Recuerdos del mapa', REC_MAX_FOTOS = 6, REC_ICONOS = ['🎁', '❤️', '⭐', '🙂', '🎒', '📸', '🌄', ''];
 let gMe = '', gMeNombre = '';      // cuenta de Google conectada
 let recIdx = [], recT = 0;         // recuerdos compartidos conmigo (de autores permitidos)
 let recMios = null;                // recuerdos que yo he dejado (solo autores)
@@ -2934,7 +2965,7 @@ async function recAbrir(code, i) {   // nuevo recuerdo desde el lugar i de mi vi
   for (const n of flOf(v, lugar)) { try { const b = await recFotoBlob(n); fotos.push({url: URL.createObjectURL(b), get: () => recB64(b), on: fotos.length < REC_MAX_FOTOS}); } catch (e) {} }
   recForm = {code, lugar, fotos};
   recDibujar({para: '', firma: nombre, titulo: `${nombre || 'Raul'} quiere recordarte cuando visitaron ${lugar} en ${m.label}`,
-              nota: nlOf(v, lugar), et: {t: `de ${nombre || 'Raul'}`, i: '💌'}});
+              nota: nlOf(v, lugar), et: {t: `de ${nombre || 'Raul'}`, i: '🎁'}});
 }
 async function recEditar(id) {   // abrir uno que ya dejé, con su contenido guardado
   try {
@@ -2946,7 +2977,7 @@ async function recEditar(id) {   // abrir uno que ya dejé, con su contenido gua
 }
 function recDibujar(x) {
   const m = byCode[recForm.code], ed = !!recForm.id;
-  $('#recDlgBox').innerHTML = `<h2>💌 ${ed ? 'Editar recuerdo' : 'Recuerdo para alguien'}</h2>
+  $('#recDlgBox').innerHTML = `<h2>🎁 ${ed ? 'Editar recuerdo' : 'Recuerdo para alguien'}</h2>
     <p class="rec-ayuda">${esc(m ? m.label : '')} · ${esc(recForm.lugar)}. Se guarda en tu Drive y se comparte <b>solo</b> con ese correo, sin aviso. Le aparecerá cuando marque ${esc(m ? m.label : 'el municipio')} como conocido.</p>
     <label>Para (correo de Google)<input id="recPara" type="email" autocomplete="off" value="${esc(x.para)}" ${ed ? 'disabled' : ''} placeholder="nombre@gmail.com"></label>
     <label>Tu nombre (va en el sello de la ventana)<input id="recFirma" maxlength="30" value="${esc(x.firma)}"></label>
@@ -3005,7 +3036,7 @@ async function recGuardar() {
       }
     }
     recCerrar(); await recCargarMios(); recPanel();
-    storeMsg = f.id ? 'Recuerdo actualizado.' : `💌 Recuerdo guardado y compartido solo con ${para}. Le aparecerá cuando complete ${byCode[f.code].label}.`; card();
+    storeMsg = f.id ? 'Recuerdo actualizado.' : `🎁 Recuerdo guardado y compartido solo con ${para}. Le aparecerá cuando complete ${byCode[f.code].label}.`; card();
   } catch (e) {
     $('#recGuardar').disabled = false;
     err(e.message === 'compartir' ? 'Google no dejó compartirlo con ese correo. Revisa que sea una cuenta de Google.' : e.auth ? 'Tu sesión de Google venció: reconecta y vuelve a intentar.' : 'No se pudo guardar (¿sin internet?).');
@@ -3022,12 +3053,12 @@ function recPanel() {
   if (!recPuedo()) { el.hidden = true; return; }
   el.hidden = false;
   const L = recMios || [], fecha = t => t ? new Date(t).toLocaleDateString('es-CO', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
-  el.innerHTML = `<h3>💌 Recuerdos para otros</h3>
+  el.innerHTML = `<h3>🎁 Recuerdos para otros</h3>
     ${L.length ? L.map(r => { const p = r.properties || {}, m = byCode[p.muni];
       return `<div class="rec-item"><span><b>${esc(p.para || '')}</b><small>${esc(m ? m.label : '')} · ${esc(p.lugar || '')} · compartido el ${fecha(r.createdTime)}</small></span>
         <span class="actions">${recConfirm === r.id ? `¿Retirarlo? <button class="btn danger sm" data-recret="${r.id}">Sí</button><button class="btn sm" data-recconf="">No</button>`
           : `<button class="btn sm" data-receditar="${r.id}">Editar</button><button class="btn sm" data-recconf="${r.id}">Retirar</button>`}</span></div>`; }).join('')
-      : '<p class="rec-ayuda">Aún no has dejado recuerdos. Abre un municipio que conozcas y, en uno de sus lugares, toca «💌 Dejar este recuerdo para alguien».</p>'}
+      : '<p class="rec-ayuda">Aún no has dejado recuerdos. Abre un municipio que conozcas y, en uno de sus lugares, toca «🎁 Dejar este recuerdo para alguien».</p>'}
     <p class="rec-ayuda" id="recPanelMsg">Si ya lo recibió, retirarlo no lo borra de su mapa: es su copia.</p>`;
 }
 function recPanelMsg(t) { const p = $('#recPanelMsg'); if (p) p.textContent = t; }
