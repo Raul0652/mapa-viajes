@@ -639,6 +639,34 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
 .okc{fill:#FFD65A;stroke:#7A4E00;stroke-width:.8;paint-order:stroke;text-anchor:middle;pointer-events:none;vector-effect:non-scaling-stroke;animation:okTitila 2.6s ease-in-out infinite}
 @keyframes okTitila{0%,100%{opacity:.45}50%{opacity:1}}   /* titila en su sitio: solo cambia el brillo */
 @media (prefers-reduced-motion:reduce){.okc,.mp.nuevo{animation:none}.brillos{display:none}}
+/* ===== Ajustes 3.11.1: interruptores redondos y estrella bajo el nombre ===== */
+.pas-fx button{-webkit-appearance:none;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;
+  padding:0 14px;min-height:36px;font:inherit;font-size:14px;cursor:pointer}
+.alb-top .pas-fx{margin-left:auto}
+/* ===== Orden de la página: barra fija de secciones (estilos) ===== */
+.snav{position:sticky;top:0;z-index:15;display:flex;gap:8px;align-items:center;padding:8px 0;margin:0 0 14px;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.snav-l{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.snav-l::-webkit-scrollbar{display:none}
+.snav-l a{white-space:nowrap;text-decoration:none;color:var(--ink);font:500 14px var(--f-sans);padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.snav-l a[aria-current=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.snav-l a small{font:500 11px var(--f-mono);opacity:.7;margin-left:3px}
+.snav-p{flex:none;white-space:nowrap;border:0;border-radius:99px;padding:8px 16px;background:var(--OR);color:#fff;font:600 14px var(--f-sans);cursor:pointer}
+@media(max-width:700px){.snav-p{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:15px}.snav-p span{display:none}
+  .snav-l a{padding:6px 11px;font-size:13.5px}.snav-l a .e{display:none}   /* celular: sin íconos para que quepan */
+  .snav-l{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:18px}}   /* se nota que se desliza */
+#stage,#bitSec,#pasSec,#tblSec{scroll-margin-top:64px}
+@media(min-width:901px){.card{top:68px;max-height:calc(100vh - 84px)}}   /* la ficha queda debajo de la barra */
+/* Bitácora por año */
+#log.log{display:block}
+.bit-y{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.bit-h{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 4px}
+.bit-t{display:flex;align-items:baseline;gap:10px;flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;padding:8px 10px}
+.bit-t b{font-size:19px}.bit-t span{color:var(--muted);font-size:13.5px}
+.bit-t::after{content:'▾';margin-left:auto;color:var(--muted);transition:transform .2s}.bit-y:not(.open) .bit-t::after{transform:rotate(-90deg)}
+.bit-p{flex:none;border:0;border-radius:99px;padding:6px 12px;background:color-mix(in srgb,var(--OR) 14%,transparent);color:var(--OR);font:600 13px var(--f-sans);cursor:pointer}
+.bit-y .log{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:0 12px 12px}
+.bit-mas{display:block;width:calc(100% - 24px);margin:0 12px 12px;border:1px dashed var(--line);background:none;border-radius:10px;padding:9px;font:600 14px var(--f-sans);color:var(--ink);cursor:pointer}
+@media(max-width:520px){.bit-t{flex-wrap:wrap;gap:0 10px}.bit-p{padding:6px 10px;font-size:12.5px}}
 /* ===== FIN EXTRA ===== */
 /* ===== Celular: encabezado del recuerdo y recorrido sin lugares ===== */
 @media(max-width:600px){.rc-h{flex-wrap:wrap}.rc-h .actions{width:100%;flex-direction:row}.rc-h h2{font-size:24px}}
@@ -695,7 +723,12 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     <datalist id="origList"></datalist>
   </div>
 
-  <section class="stage">
+  <!-- Orden de la página: barra fija de secciones -->
+  <nav class="snav" id="snav" aria-label="Secciones de la página">
+    <div class="snav-l"><a href="#stage" data-snav="stage"><span class="e">🗺 </span>Mapa</a><a href="#bitSec" data-snav="bitSec"><span class="e">📔 </span>Bitácora <small id="snavN"></small></a><a href="#pasSec" data-snav="pasSec"><span class="e">🎫 </span>Pasaporte</a><a href="#tblSec" data-snav="tblSec"><span class="e">☰ </span>Todos los municipios</a></div>
+    <button class="snav-p" data-show-open="" aria-label="Presentar mis viajes" title="Presentación de todos tus viajes">▶<span> Presentar</span></button>
+  </nav>
+  <section class="stage" id="stage">
     <div class="mapbox">
       <svg id="map" role="img" aria-label="Mapa de los municipios de Colombia"></svg>
       <div class="zoom">
@@ -711,13 +744,13 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     <aside class="card" id="card" aria-live="polite"></aside>
   </section>
 
-  <section class="log-sec">
+  <section class="log-sec" id="bitSec">
     <h2>Mi bitácora de viajes</h2>
     <p id="logTxt">Los municipios que has conocido, del más reciente al más antiguo, con sus fotos y notas. Toca una para ver su recuerdo.</p>
     <div class="log" id="log"></div>
   </section>
 
-  <section class="tbl-sec">
+  <section class="tbl-sec" id="tblSec">
     <h2 id="tblH"></h2>
     <p id="tblP"></p>
     <div class="scroll">
@@ -728,7 +761,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     </div>
   </section>
   <p class="foot">Límites municipales y departamentales: DANE (Marco Geoestadístico) e IGAC; San Andrés y Providencia se muestran en un recuadro ampliado. Población: proyección DANE 2026. Tus visitas, fotos y notas quedan en la carpeta que elijas (subcarpeta de fotos), cifradas si les pones contraseña; copia esa carpeta junto con este archivo para llevártelos. Fichas turísticas completas por ahora solo en Antioquia: tiempos en carro, clima, altitud y atractivos son aproximados; fiestas según la Gobernación y prensa regional. Tiempos y distancias por carretera desde Medellín hasta cada cabecera: calculados con OSRM sobre OpenStreetMap; fuera de Antioquia el tiempo es una estimación ajustada a vías de montaña (pueden variar según la ruta y el tráfico); confirma vías y situación de orden público antes de viajar.</p>
-  <p class="ver">Versión 3.11.0 · 7 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
+  <p class="ver">Versión 3.11.1 · 8 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
 </div>
 
 <!-- Visor de fotos a pantalla completa -->
@@ -1560,6 +1593,7 @@ function labels() {
   const sl = $('#selL');
   if (selected) { const m = byCode[selected]; sl.setAttribute('x', m.c[0]); sl.setAttribute('y', m.c[1] - 9/ppu); sl.style.setProperty('--fs', (15/ppu)+'px'); sl.textContent = m.label; }
   else sl.textContent = '';
+  okStars(ppu);   // estrellas debajo del nombre   /* Ajustes 3.11.1 */
   /* Punto de la ciudad de origen */
   const o = byCode[origin], mk = $('#mde');
   mk.setAttribute('cx', o.c[0]); mk.setAttribute('cy', o.c[1]); mk.setAttribute('r', 5.5 / ppu);
@@ -2084,20 +2118,51 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') { lbI++; showRecPhoto(); }
 });
 
+var bitOpen = null; const bitTodos = new Set();   // años abiertos en la bitácora (null = el más reciente) y años con "ver todos"
 /* Bitácora: municipios conocidos, del más reciente al más antiguo (clic = abrir su recuerdo) */
 function bitacora() {
   const list = [...visits.entries()].map(([c,v]) => ({m: byCode[c], v})).filter(x => x.m)
     .sort((a,b) => (b.v.fecha||'').localeCompare(a.v.fecha||'') || a.m.label.localeCompare(b.m.label));
-  $('#log').innerHTML = list.length ? list.map(({m,v}) => { const ph = allPhotos(v); return `<button class="entry" data-rec="${m.code}" style="--c:var(--${colOf(m)})">
+  /* Orden de la página: bitácora agrupada por año (el más reciente abierto) */
+  const sn = $('#snavN'); if (sn) sn.textContent = list.length || '';
+  const yOf = v => /^\d{4}/.test(v.fecha || '') ? v.fecha.slice(0, 4) : 'Sin fecha', years = {};
+  for (const x of list) (years[yOf(x.v)] ||= []).push(x);
+  const yK = Object.keys(years).sort((a, b) => a === 'Sin fecha' ? 1 : b === 'Sin fecha' ? -1 : b.localeCompare(a));
+  if (bitOpen === null && yK.length) bitOpen = new Set([yK[0]]);
+  const lim = matchMedia('(max-width:700px)').matches ? 4 : 8;
+  const entrada = ({m,v}) => { const ph = allPhotos(v); return `<button class="entry" data-rec="${m.code}" style="--c:var(--${colOf(m)})">
       <span class="t"><strong>${esc(m.label)}</strong><time>${esc(fmtFecha(v.fecha))}</time></span>
       <small>${esc(groupOf(m))} · ${nFotos(ph.length)}</small>
       ${v.nota ? `<span class="nt-txt">${esc(v.nota)}</span>` : ''}
       ${(v.lugares || []).length ? `<span class="pl">Lugares: ${esc(v.lugares.join(' · '))}</span>` : ''}
       ${ph.length ? `<span class="mini">${ph.slice(0, 5).map(p => `<img data-n="${esc(p.n)}" alt="">`).join('')}</span>` : ''}
-    </button>`; }).join('') : '<p class="log-empty">Todavía no hay visitas. Abre un municipio y toca “Marcar como conocido”.</p>';
+    </button>`; };
+  $('#log').innerHTML = list.length ? yK.map(y => {
+    const L = years[y], ab = bitOpen.has(y), ver = bitTodos.has(y) ? L : L.slice(0, lim), f = L.reduce((s, x) => s + allPhotos(x.v).length, 0);
+    return `<div class="bit-y${ab ? ' open' : ''}"><div class="bit-h"><button class="bit-t" data-by="${y}" aria-expanded="${ab}"><b>${y}</b><span>${L.length} ${L.length === 1 ? 'municipio' : 'municipios'} · ${nFotos(f)}</span></button>
+      ${y !== 'Sin fecha' ? `<button class="bit-p" data-show-open="${y}">▶ Presentar ${y}</button>` : ''}</div>
+      ${ab ? `<div class="log">${ver.map(entrada).join('')}</div>${L.length > ver.length ? `<button class="bit-mas" data-bytodo="${y}">Ver los ${L.length} de ${y}</button>` : ''}` : ''}</div>`;
+  }).join('') : '<p class="log-empty">Todavía no hay visitas. Abre un municipio y toca “Marcar como conocido”.</p>';
   if (typeof pasaporte === 'function') pasaporte();   // extra: pasaporte viajero
 }
 $('#log').addEventListener('click', e => { const b = e.target.closest('[data-rec]'); if (b) openRec(b.dataset.rec, 0); });
+$('#log').addEventListener('click', e => {   // abrir o plegar un año, o ver todas sus visitas
+  const t = e.target.closest('[data-by]'); if (t) { const y = t.dataset.by; bitOpen.has(y) ? bitOpen.delete(y) : bitOpen.add(y); bitacora(); return; }
+  const m = e.target.closest('[data-bytodo]'); if (m) { bitTodos.add(m.dataset.bytodo); bitacora(); }
+});
+/* Barra de secciones: salto suave y marca de la sección que se está viendo */
+$('#snav').addEventListener('click', e => {
+  const a = e.target.closest('[data-snav]'); if (!a) return; e.preventDefault();
+  document.getElementById(a.dataset.snav).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+});
+let snavRaf = 0;
+function snavMarca() {
+  snavRaf = 0; let act = 'stage';
+  for (const id of ['stage', 'bitSec', 'pasSec', 'tblSec']) { const s = document.getElementById(id); if (s && s.getBoundingClientRect().top <= 90) act = id; }
+  for (const a of document.querySelectorAll('[data-snav]')) a.setAttribute('aria-current', String(a.dataset.snav === act));
+}
+addEventListener('scroll', () => { if (!snavRaf) snavRaf = requestAnimationFrame(snavMarca); }, {passive: true});
+snavMarca();
 
 /* ===== EXTRA: Pasaporte viajero y modo presentación (módulo independiente: se puede retirar completo) ===== */
 /* Ayudantes que sirven en los dos mapas (Antioquia y Colombia) */
@@ -2117,8 +2182,7 @@ const pxList = () => [...visits.entries()].map(([c, v]) => ({m: byCode[c], v})).
 
 /* ---------- Pasaporte: sección nueva debajo de la bitácora ---------- */
 $('.log-sec').insertAdjacentHTML('afterend', `<section class="pas-sec" id="pasSec" aria-labelledby="pasH">
-  <div class="pas-head"><div><h2 id="pasH">Mi pasaporte viajero</h2><p>Estadísticas y sellos que se ganan solos a medida que conoces ${pxScope}.</p></div>
-    <button class="btn main" data-show-open="">▶ Presentar mis viajes</button></div>
+  <div class="pas-head"><div><h2 id="pasH">Mi pasaporte viajero</h2><p>Estadísticas y sellos que se ganan solos a medida que conoces ${pxScope}.</p></div></div>
   <div class="pas-tabs" role="tablist" aria-label="Secciones del pasaporte">
     <button type="button" role="tab" id="pasT1" aria-controls="pasP1" aria-selected="true" data-ptab="sellos">Sellos <span class="n" id="tabN1"></span></button>
     <button type="button" role="tab" id="pasT2" aria-controls="pasP2" aria-selected="false" data-ptab="album">Álbum de pueblos <span class="n" id="tabN2"></span></button></div>
@@ -2129,8 +2193,6 @@ $('.log-sec').insertAdjacentHTML('afterend', `<section class="pas-sec" id="pasSe
   <div class="ok-panel" id="okPanel"></div>
   <div class="rec-panel" id="recPanel" hidden></div>
   <div id="pasStamps"></div>
-  <h3 class="pas-h3">Mis viajes por año</h3>
-  <div class="pas-years" id="pasYears"></div>
   </div>
   <div id="pasP2" role="tabpanel" aria-labelledby="pasT2" hidden>
     <div class="alb-top"><p id="albSum"></p>
@@ -2139,7 +2201,7 @@ $('.log-sec').insertAdjacentHTML('afterend', `<section class="pas-sec" id="pasSe
   </div>
 </section>`);
 /* Botón de presentación también junto al título de la bitácora */
-$('.log-sec h2').insertAdjacentHTML('afterend', '<button class="btn log-show" data-show-open="">▶ Presentar</button>');
+
 /* ===== Sellos del pasaporte: categorías, niveles, sorpresas, filtro y aviso al ganar uno ===== */
 /* Listas verificadas para las rutas temáticas (códigos DANE) */
 const PX_PATRIMONIO = {   // Red Turística de Pueblos Patrimonio de Colombia (18 pueblos, FONTUR / MinComercio)
@@ -2534,7 +2596,16 @@ function okPanel() {
 /* ===== Zona encendida: conocidos en color intenso ===== */
 function kT(m) { return (parseInt(m.code, 10) * 7) % 4; }   // matiz 0-3 de cada municipio (fijo), para que los vecinos no queden iguales
 /* Color intenso de un municipio conocido: el de su zona, un poco más oscuro o más claro según su matiz */
-function kTono(m, z) { const t = kT(m); return t === 0 ? `var(--${z})` : `color-mix(in srgb, var(--${z}) ${[0, 82, 85, 92][t]}%, ${t === 2 ? '#fff' : '#000'})`; }
+function kTono(m, z) {
+  const t = kT(m), id = `kg-${z}-${t}`;
+  if (!document.getElementById(id)) {   // degradado: claro arriba a la izquierda, profundo abajo a la derecha
+    const base = t === 0 ? `var(--${z})` : `color-mix(in srgb, var(--${z}) ${[0, 82, 85, 92][t]}%, ${t === 2 ? '#fff' : '#000'})`;
+    document.getElementById('hx').parentNode.insertAdjacentHTML('beforeend', `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:color-mix(in srgb, ${base} 76%, #fff)"/><stop offset=".55" style="stop-color:${base}"/>
+      <stop offset="1" style="stop-color:color-mix(in srgb, ${base} 84%, #000)"/></linearGradient>`);
+  }
+  return `url(#${id})`;
+}
 var kPrev = null;   // (var: se usa desde el primer dibujo del mapa) conocidos de la vez anterior, para "encender" el recién marcado
 /* Marca la clase .k, enciende los nuevos y dibuja el brillo de cada conocido */
 function kPintar(lista, activos) {
@@ -2546,10 +2617,14 @@ function kPintar(lista, activos) {
   }
   $('#gB').innerHTML = activos ? lista.filter(m => seen.has(m.code)).map(m => `<path d="${m.d}" fill="url(#bri${kT(m)})"/>`).join('') : '';
 }
+/* Estrellas de los comprobados: debajo del nombre del municipio y del mismo tamaño en cualquier zoom */
+function okStars(ppu) {
+  for (const t of document.querySelectorAll('.okc')) { t.setAttribute('y', (+t.dataset.cy + 17 / ppu).toFixed(2)); t.setAttribute('font-size', (13 / ppu).toFixed(2)); }
+}
 function okOutline(list) {                                             // contorno dorado de los municipios comprobados
   return list.filter(m => { const v = visits.get(m.code); return v && v.ok; }).map(m => {
     const [x, y, w, h] = m.bb, s = Math.min(Math.min(w, h) * .42, 22), [cx, cy] = Array.isArray(m.c) ? m.c : [x + w / 2, y + h / 2];
-    return `<path class="okp" d="${m.d}"/><text class="okc" x="${cx.toFixed(1)}" y="${(cy + s * .35).toFixed(1)}" font-size="${s.toFixed(1)}">✦</text>`;   // estrellita dorada
+    return `<path class="okp" d="${m.d}"/><text class="okc" data-cy="${cy.toFixed(1)}" x="${cx.toFixed(1)}" y="${(cy + s * 1.2).toFixed(1)}" font-size="${s.toFixed(1)}">✦</text>`;   // estrellita dorada
   }).join('');
 }
 /* Entradas de archivos (fotos originales y historial) y botones */
@@ -2612,6 +2687,7 @@ function pasSnd(kind) {
     };
     if (kind === 'lock') hit(180, 120, .09, .12, 0);                         // sello bloqueado: "toc" seco
     else if (kind === 'win') { hit(160, 60, .18, .35, 0); noise(.05, .25, 0); hit(660, 990, .15, .12, .2); hit(990, 1320, .2, .1, .32); }  // ganar: golpe + campanita
+    else if (kind === 'page') { noise(.08, .22, 0); hit(420, 260, .06, .06, 0); }   // voltear lámina: pase de página
     else { hit(150, 55, .14, .3, 0); noise(.04, .2, 0); }                   // tocar: golpe de tampón
   } catch (e) {}
 }
@@ -2672,12 +2748,15 @@ $('#pasStamps').addEventListener('animationend', e => {
 });
 
 /* Interruptores de sonido y vibración junto al filtro */
-$('.pas-sh').insertAdjacentHTML('beforeend', `<div class="pas-fx" role="group" aria-label="Efectos al tocar los sellos">
-  <button data-fx="snd" aria-pressed="${pasFx.snd}" title="Sonido de tampón al tocar los sellos">♪ Sonido</button>
-  ${pasCanVib ? `<button data-fx="vib" aria-pressed="${pasFx.vib}" title="Vibración al tocar los sellos (celular)">≋ Vibración</button>` : ''}</div>`);
-$('.pas-fx').addEventListener('click', e => {
-  const b = e.target.closest('[data-fx]'); if (!b) return;
-  pasFx[b.dataset.fx] = !pasFx[b.dataset.fx]; b.setAttribute('aria-pressed', String(pasFx[b.dataset.fx])); pasFxSave();
+const pasFxHtml = que => `<div class="pas-fx" role="group" aria-label="Efectos al tocar ${que}">
+  <button data-fx="snd" aria-pressed="${pasFx.snd}" title="Sonido al tocar ${que}">♪ Sonido</button>
+  ${pasCanVib ? `<button data-fx="vib" aria-pressed="${pasFx.vib}" title="Vibración al tocar ${que} (celular Android)">≋ Vibración</button>` : ''}</div>`;
+$('.pas-sh').insertAdjacentHTML('beforeend', pasFxHtml('los sellos'));
+$('.alb-top').insertAdjacentHTML('beforeend', pasFxHtml('las láminas'));   // el álbum también tiene sonido y vibración
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pas-fx [data-fx]'); if (!b) return;
+  pasFx[b.dataset.fx] = !pasFx[b.dataset.fx]; pasFxSave();
+  for (const x of document.querySelectorAll(`.pas-fx [data-fx="${b.dataset.fx}"]`)) x.setAttribute('aria-pressed', String(pasFx[b.dataset.fx]));   // los dos grupos iguales
   if (b.dataset.fx === 'snd' && pasFx.snd) pasSnd('tap');   // se escucha el sonido al encenderlo
   if (b.dataset.fx === 'vib' && pasFx.vib) pasVib(25);
 });
@@ -2737,7 +2816,7 @@ function pasaporte() {
 
   /* Viajes por año: barra por año; al tocarla se ven sus municipios y se puede presentar ese año */
   const maxY = Math.max(1, ...yKeys.map(y => years[y].length));
-  $('#pasYears').innerHTML = yKeys.length ? yKeys.map(y => {
+  if ($('#pasYears')) $('#pasYears').innerHTML = yKeys.length ? yKeys.map(y => {
     const ys = years[y], f = ys.reduce((s, x) => s + allPhotos(x.v).length, 0), open = pasOpenYear === y;
     return `<div class="py${open ? ' open' : ''}">
       <button class="py-b" data-py="${y}" aria-expanded="${open}"><b>${y}</b><span class="py-bar"><i style="width:${ys.length * 100 / maxY}%"></i></span><span class="py-n">${ys.length} ${ys.length === 1 ? 'municipio' : 'municipios'} · ${nFotos(f)}</span></button>
@@ -2847,6 +2926,7 @@ $('.pas-tabs').addEventListener('click', e => { const b = e.target.closest('[dat
 function albFlip(l) {
   for (const o of document.querySelectorAll('.lam.vuelta')) if (o !== l) { o.classList.remove('vuelta'); o.setAttribute('aria-pressed', 'false'); }
   const on = l.classList.toggle('vuelta'); l.setAttribute('aria-pressed', String(on));
+  pasSnd('page'); pasVib(15);   // sonido y vibración (si están encendidos)
 }
 /* "¡Vamos!": muestra ese municipio en el mapa */
 function albGo(code) { select(code); $('#map').scrollIntoView({behavior: 'smooth', block: 'start'}); }
