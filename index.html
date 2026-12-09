@@ -682,6 +682,18 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
 @media(max-width:520px){.bit-t{flex-wrap:nowrap;align-items:center}.bit-t span{font-size:13px;line-height:1.3}}
 .pas-tabs button{flex:none}.pas-tabs .n{white-space:nowrap}   /* "23 de 259" dentro de su marco */
 #card [data-tab]{scroll-margin-top:72px}
+/* ===== Aviso de lámina pegada (3.11.1): la lámina pequeña que se estampa ===== */
+.pas-toast.lam-toast{cursor:pointer;font:inherit;text-align:left}
+.pas-toast.lam-toast .lt-txt{display:grid;gap:2px}
+.pas-toast.lam-toast small{color:var(--muted);font-size:12px}
+.lam.toast-lam{width:70px;height:92px;flex:none;animation:pasStamp .6s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}
+.lam.toast-lam .l-cara{border-radius:9px}
+.lam.toast-lam .l-sil{width:44px;height:44px}
+.lam.toast-lam .l-num{font-size:10px}
+.lam.toast-lam .l-cinta{font-size:9px;padding:3px 4px}
+.lam.resalta .l-cara{animation:lamResalta 1.6s ease-out}
+@keyframes lamResalta{0%,60%{box-shadow:0 0 0 4px var(--c),0 6px 18px rgba(0,0,0,.18)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.lam.toast-lam,.lam.resalta .l-cara{animation:none}}
 /* ===== FIN EXTRA ===== */
 /* ===== Celular: encabezado del recuerdo y recorrido sin lugares ===== */
 @media(max-width:600px){.rc-h{flex-wrap:wrap}.rc-h .actions{width:100%;flex-direction:row}.rc-h h2{font-size:24px}}
@@ -2375,6 +2387,15 @@ function pasRender(S) {
       ${hiddenZones ? `<p class="pas-more">Y ${hiddenZones} sellos de zonas que aún no has visitado: aparecen cuando llegas a su primer pueblo.</p>` : ''}
     </details>`;
   }).join('');
+  /* Aviso de lámina pegada (3.11.1): va primero, antes que los sellos. Una nueva pegada (dorada si llegó comprobada);
+     si no hay nuevas, una que se volvió dorada. Si llegan varias en el mismo cambio, el aviso dice "y N más" */
+  const lamNow = new Set(M.filter(m => visits.has(m.code)).map(m => m.code)), lamNowOk = new Set([...lamNow].filter(c => visits.get(c).ok));
+  if (lamPrev && pasUserAct) {
+    const nuevas = [...lamNow].filter(c => !lamPrev.has(c)), doradas = [...lamNowOk].filter(c => lamPrev.has(c) && !lamPrevOk.has(c));
+    if (nuevas.length) pasToast({lam: nuevas[0], oro: lamNowOk.has(nuevas[0]), mas: nuevas.length - 1}, 'lam');
+    else if (doradas.length) pasToast({lam: doradas[0], oro: true, mas: doradas.length - 1}, 'lam');
+  }
+  lamPrev = lamNow; lamPrevOk = lamNowOk;
   /* Aviso de sellos nuevos o niveles nuevos (solo si el cambio lo hizo la persona) */
   const now = new Map(S.map(s => [s.id, s.lvl]));
   if (pasPrev && pasUserAct) for (const s of S) { const p = pasPrev.get(s.id) || 0; if (s.lvl > p) { pasToast(s, p > 0); pasMarkEarned(s.id, s.lvl); } }
@@ -2386,16 +2407,53 @@ function pasRender(S) {
 
 /* Aviso animado: el sello "se estampa" en pantalla */
 let pasQ = [], pasBusy = false;
-function pasToast(s, up) { pasQ.push({s, up}); if (pasQ.length > 4) pasQ = pasQ.slice(-4); if (!pasBusy) pasNext(); }
+let lamPrev = null, lamPrevOk = null;   // láminas pegadas y doradas de la vez anterior
+/* Cola de avisos: las láminas nunca se descartan; de los sellos, si llegan muchos a la vez, quedan los últimos 4 */
+function pasToast(s, up) {
+  pasQ.push({s, up});
+  const st = pasQ.filter(x => x.up !== 'lam');
+  if (st.length > 4) pasQ = pasQ.filter(x => x.up === 'lam' || st.slice(-4).includes(x));
+  if (!pasBusy) pasNext();
+}
+/* Lámina pequeña del aviso (número, silueta y cinta con la actividad) */
+function lamNum(code) { for (const z of ALB) for (const x of z.ms) if (x.m.code === code) return String(x.n).padStart(pxCo ? 4 : 3, '0'); return ''; }
+function lamMini(m, oro) {
+  const a = ACT[m.code], [x, y, w, h] = m.bb, p = Math.max(w, h) * .08;
+  return `<span class="lam llena toast-lam${oro ? ' ok' : ''}" style="--c:var(--${colOf(m)})" aria-hidden="true"><span class="l-cara"><span class="l-num">${lamNum(m.code)}</span>
+    <svg class="l-sil" viewBox="${(x - p).toFixed(1)} ${(y - p).toFixed(1)} ${(w + 2 * p).toFixed(1)} ${(h + 2 * p).toFixed(1)}"><path d="${m.d}"/></svg>
+    ${a ? `<span class="l-cinta">${albIco(a[0])}${esc(a[1])}</span>` : ''}${oro ? '<span class="l-brillo"></span>' : ''}</span></span>`;
+}
+/* Tocar el aviso: abrir el álbum, la sección de esa lámina (con todas visibles) y resaltarla */
+function albIr(code) {
+  const m = byCode[code]; if (!m) return;
+  albFilter = 'all'; albShut.delete(pxZone(m)); albOpen.add(pxZone(m)); pasTabSet('album');
+  $('#pasSec').scrollIntoView({behavior: 'smooth', block: 'start'});
+  setTimeout(() => {
+    const el = document.querySelector(`#albZones [data-lam="${code}"]`); if (!el) return;
+    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    el.classList.remove('resalta'); void el.offsetWidth; el.classList.add('resalta');
+  }, 350);
+}
 function pasNext() {
   /* Si está abierta la ventana Recuerdo o la presentación, el aviso espera para no tapar el contenido */
   if (pasQ.length && (!$('#lb').hidden || !$('#show').hidden || !$('#recPop').hidden || !$('#recDlg').hidden || !$('#recCarga').hidden)) { pasBusy = true; setTimeout(pasNext, 700); return; }
   const it = pasQ.shift(); if (!it) { pasBusy = false; return; }
   pasBusy = true; const {s, up} = it;
-  const el = document.createElement('div'); el.className = 'pas-toast thud' + (up === 'oro' ? ' oro' : ''); el.setAttribute('role', 'status');
-  el.style.setProperty('--sc', s.tiered && !s.zone ? `var(--lv${Math.min(s.lvl, 5)})` : `var(--${s.col})`);
-  el.innerHTML = `<div class="st-ring"><span class="st-sym">${s.sym}</span></div>
+  let el;
+  if (up === 'lam') {   /* ¡Lámina pegada! / ¡Lámina dorada! (botón: lleva al álbum) */
+    const m = byCode[s.lam];
+    el = document.createElement('button'); el.type = 'button'; el.className = 'pas-toast thud lam-toast' + (s.oro ? ' oro' : ''); el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-label', `${s.oro ? 'Lámina dorada' : 'Lámina pegada'}: ${m.label}. Ver en el álbum`);
+    el.style.setProperty('--sc', s.oro ? '#C9971C' : `var(--${colOf(m)})`);
+    el.innerHTML = `${lamMini(m, s.oro)}<span class="lt-txt"><strong>${s.oro ? '¡Lámina dorada!' : '¡Lámina pegada!'}</strong>
+      <span>${lamNum(m.code)} · ${esc(m.label)} · ${esc(groupOf(m))}</span><small>${s.mas ? `y ${s.mas} más · ` : ''}Toca para verla en el álbum</small></span>`;
+    el.addEventListener('click', () => { albIr(m.code); el.classList.add('out'); });
+  } else {
+    el = document.createElement('div'); el.className = 'pas-toast thud' + (up === 'oro' ? ' oro' : ''); el.setAttribute('role', 'status');
+    el.style.setProperty('--sc', s.tiered && !s.zone ? `var(--lv${Math.min(s.lvl, 5)})` : `var(--${s.col})`);
+    el.innerHTML = `<div class="st-ring"><span class="st-sym">${s.sym}</span></div>
     <div><strong>${up === 'oro' ? '¡Sello dorado!' : up ? `¡Subiste a ${esc(s.lvlName)}!` : '¡Nuevo sello!'}</strong><span>${esc(s.name)}${s.sub ? ' · ' + esc(s.sub) : ''}</span></div>`;
+  }
   document.body.appendChild(el);
   const tapa = () => !$('#lb').hidden || !$('#show').hidden || !$('#recPop').hidden || !$('#recDlg').hidden || !$('#recCarga').hidden;          // ¿hay una ventana encima del mapa?
   const t0 = Date.now(); let fin = false;
