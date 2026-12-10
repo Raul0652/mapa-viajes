@@ -710,6 +710,8 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
 .gd-ico{color:var(--muted)}
 .gd-wait{padding:14px;color:var(--muted)}
 #gdNewRow[hidden]{display:none}
+/* Ruta completa en Drive (3.12.0): las rutas largas se parten en vez de salirse */
+#folder .status{overflow-wrap:anywhere}
 </style>
 <!-- Inicio de sesión de Google (solo se usa con la carpeta en Google Drive) -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -788,7 +790,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     </div>
   </section>
   <p class="foot">Límites municipales y departamentales: DANE (Marco Geoestadístico) e IGAC; San Andrés y Providencia se muestran en un recuadro ampliado. Población: proyección DANE 2026. Tus visitas, fotos y notas quedan en la carpeta que elijas (subcarpeta de fotos), cifradas si les pones contraseña; copia esa carpeta junto con este archivo para llevártelos. Fichas turísticas completas por ahora solo en Antioquia: tiempos en carro, clima, altitud y atractivos son aproximados; fiestas según la Gobernación y prensa regional. Tiempos y distancias por carretera desde Medellín hasta cada cabecera: calculados con OSRM sobre OpenStreetMap; fuera de Antioquia el tiempo es una estimación ajustada a vías de montaña (pueden variar según la ruta y el tráfico); confirma vías y situación de orden público antes de viajar.</p>
-  <p class="ver">Versión 3.11.1 · 8 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
+  <p class="ver">Versión 3.12.0 · 9 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
 </div>
 
 <!-- Visor de fotos a pantalla completa -->
@@ -951,6 +953,29 @@ async function gApi(url, opt = {}) {
   if (r.status === 401) { gTok = null; const e = new Error('auth'); e.auth = true; throw e; }
   if (!r.ok) throw new Error('Drive respondió ' + r.status);
   return r;
+}
+/* ===== Ruta completa en Drive (3.12.0) =====
+   Sube carpeta por carpeta por sus padres hasta «Mi unidad». Si un padre no se puede ver (carpeta que otra
+   persona compartió), la ruta empieza en «Compartidos conmigo»; en una unidad compartida, en «Unidades compartidas». */
+async function gRuta(id, nombre) {
+  const partes = []; let raiz = '';
+  try { raiz = (await (await gApi(`${GD}/root?fields=id`)).json()).id; } catch(e) { if (e.auth) throw e; }
+  let actual = id;
+  for (let i = 0; i < 25; i++) {   // tope de niveles por seguridad
+    if (actual === raiz || actual === 'root') { partes.unshift('Mi unidad'); return partes.join(' / '); }
+    let f;
+    try { f = await (await gApi(`${GD}/${actual}?fields=name,parents,driveId&supportsAllDrives=true`)).json(); }
+    catch(e) { if (e.auth) throw e; break; }   // sin permiso para ver ese nivel
+    partes.unshift(f.name || '');
+    if (!f.parents || !f.parents.length) {   // ya no hay más padres visibles
+      if (f.driveId && f.driveId === actual) { partes.unshift('Unidades compartidas'); return partes.join(' / '); }
+      break;
+    }
+    actual = f.parents[0];
+  }
+  if (!partes.length) partes.push(nombre);
+  partes.unshift('Compartidos conmigo');
+  return partes.join(' / ');
 }
 /* Listar archivos (con paginación) */
 async function gList(q) {
@@ -1264,8 +1289,10 @@ async function connect(h) {
   const d = await resolveDir(h);
   closeLock(); dir = d; roFiles = null; pendingHandle = null;
   if (h.isDrive && typeof recInit === 'function') recInit();
-  dirLabel = (h.isDrive ? 'Google Drive · ' : '') + (d === h ? h.name : `${h.name} / ${d.name}`);
-  await idbSet('carpeta', h.isDrive ? {drive: h.id, name: h.name} : h);
+  if (h.isDrive && !h.ruta) { try { h.ruta = await gRuta(h.id, h.name); } catch(e) { h.ruta = h.name; } }   // ruta completa (3.12.0)
+  const base = h.isDrive ? (h.ruta || h.name) : h.name;
+  dirLabel = (h.isDrive ? 'Google Drive · ' : '') + (d === h ? base : `${base} / ${d.name}`);
+  await idbSet('carpeta', h.isDrive ? {drive: h.id, name: h.name, ruta: h.ruta} : h);
   pendingDrive = null;
   vaultMeta = await readVaultMeta(fileOf);
   if (vaultMeta) {                                   // carpeta protegida: esperar la contraseña
@@ -1455,7 +1482,7 @@ function folderUi() {   // controles de carpeta + opciones de Google Drive
     if (acts) acts.insertAdjacentHTML('beforeend', `${driveNeedAuth ? '<button class="btn main" data-gdauth>Reconectar Google</button>' : ''}<button class="btn" data-gdforget>Desconectar Drive</button>`);
     if (acts && typeof recPuedo === 'function' && recPuedo()) acts.insertAdjacentHTML('beforeend', `<button class="btn" id="recModo" aria-pressed="${recOn}">🎁 ${recOn ? 'Enviar recuerdos: activado' : 'Activar enviar recuerdos'}</button>`);
   } else if (pendingDrive && !dir) {
-    f.innerHTML = `<p class="status">Tu bitácora está en Google Drive: <strong>${esc(pendingDrive.name)}</strong></p>
+    f.innerHTML = `<p class="status">Tu bitácora está en Google Drive: <strong>${esc(pendingDrive.ruta || pendingDrive.name)}</strong></p>
       <div class="actions"><button class="btn main" data-gdresume>Conectar Google Drive</button><button class="btn" data-gdrive>Elegir otra carpeta</button></div>`;
   } else if (!dir && driveOk() && acts) {
     acts.insertAdjacentHTML('afterbegin', '<button class="btn main" data-gdrive>Usar Google Drive</button>');
