@@ -790,7 +790,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     </div>
   </section>
   <p class="foot">Límites municipales y departamentales: DANE (Marco Geoestadístico) e IGAC; San Andrés y Providencia se muestran en un recuadro ampliado. Población: proyección DANE 2026. Tus visitas, fotos y notas quedan en la carpeta que elijas (subcarpeta de fotos), cifradas si les pones contraseña; copia esa carpeta junto con este archivo para llevártelos. Fichas turísticas completas por ahora solo en Antioquia: tiempos en carro, clima, altitud y atractivos son aproximados; fiestas según la Gobernación y prensa regional. Tiempos y distancias por carretera desde Medellín hasta cada cabecera: calculados con OSRM sobre OpenStreetMap; fuera de Antioquia el tiempo es una estimación ajustada a vías de montaña (pueden variar según la ruta y el tráfico); confirma vías y situación de orden público antes de viajar.</p>
-  <p class="ver">Versión 3.12.1 · 16 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
+  <p class="ver">Versión 3.12.3 · 16 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
 </div>
 
 <!-- Visor de fotos a pantalla completa -->
@@ -907,7 +907,11 @@ try {
   if (raw) visits = new Map(Object.entries(raw));
   else for (const c of JSON.parse(localStorage.getItem('antioquia-conocidos') || '[]')) visits.set(c, {fecha:'', fotos:[]}); // versión anterior
 } catch(e) {}
-const saveLocal = () => { if (vaultMeta) return; try { localStorage.setItem('antioquia-visitas', JSON.stringify(Object.fromEntries(visits))); } catch(e) {} };
+/* ===== Visitas de otra carpeta (3.12.3) =====
+   visitsFrom dice de qué carpeta son las visitas en pantalla ('' = marcadas sin carpeta). Al conectar otra carpeta
+   no se unen; lo marcado sin carpeta sí. Misma llave que la versión React 4.2.2. */
+let visitsFrom = (() => { try { return localStorage.getItem('antioquia-visitas-de') || ''; } catch(e) { return ''; } })();
+const saveLocal = () => { if (vaultMeta) return; try { localStorage.setItem('antioquia-visitas', JSON.stringify(Object.fromEntries(visits))); localStorage.setItem('antioquia-visitas-de', visitsFrom); } catch(e) {} };
 let storeMsg = '', confirmDel = false, uploading = 0;
 const fmtFecha = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-CO', {day:'numeric', month:'short', year:'numeric'}) : 'Sin fecha';
 
@@ -981,7 +985,7 @@ async function gRuta(id, nombre) {
 async function gList(q) {
   let out = [], pt = '';
   do {
-    const r = await (await gApi(`${GD}?q=${encodeURIComponent(q)}&fields=${encodeURIComponent('nextPageToken,files(id,name,mimeType,version)')}&pageSize=1000&orderBy=name&supportsAllDrives=true&includeItemsFromAllDrives=true${pt ? '&pageToken=' + encodeURIComponent(pt) : ''}`)).json();
+    const r = await (await gApi(`${GD}?q=${encodeURIComponent(q)}&fields=${encodeURIComponent('nextPageToken,files(id,name,mimeType,version,modifiedTime)')}&pageSize=1000&orderBy=name&supportsAllDrives=true&includeItemsFromAllDrives=true${pt ? '&pageToken=' + encodeURIComponent(pt) : ''}`)).json();
     out = out.concat(r.files || []); pt = r.nextPageToken || '';
   } while (pt);
   return out;
@@ -995,7 +999,12 @@ class DriveDir {
     this.during = new Map();
     try {
       const nueva = new Map();
-      for (const f of await gList(`'${this.id}' in parents and trashed=false`)) if (!nueva.has(f.name)) nueva.set(f.name, f);
+      const dups = new Set();
+      for (const f of await gList(`'${this.id}' in parents and trashed=false`)) {
+        const ya = nueva.get(f.name); if (ya) dups.add(f.name);
+        if (!ya || (f.modifiedTime || '') > (ya.modifiedTime || '')) nueva.set(f.name, f);   // el más reciente (3.12.3)
+      }
+      this.dups = [...dups];
       for (const [n, f] of this.during) if (f) nueva.set(n, f); else nueva.delete(n);   // cambios hechos mientras tanto
       this.files = nueva;
     } finally { this.during = null; }
@@ -1103,7 +1112,7 @@ async function useDrive(resume) {
 }
 function forgetDrive() {   // desconectar este navegador de Drive (los datos siguen en Drive)
   try { if (gTok && window.google) google.accounts.oauth2.revoke(gTok, () => {}); } catch(e) {}
-  gTok = null; gExp = 0; closeLock(); dir = null; pendingDrive = null; visits = new Map(); foreign = {};
+  gTok = null; gExp = 0; closeLock(); dir = null; pendingDrive = null; visits = new Map(); foreign = {}; visitsFrom = '';
   idbSet('carpeta', null); storeMsg = 'Desconectado de Google Drive. Tus datos siguen en tu carpeta de Drive.';
   refreshAll(); folderUi();
 }
@@ -1312,17 +1321,22 @@ async function connect(h) {
   dirLabel = (h.isDrive ? 'Google Drive · ' : '') + (d === h ? base : `${base} / ${d.name}`);
   await idbSet('carpeta', h.isDrive ? {drive: h.id, name: h.name, ruta: h.ruta} : h);
   pendingDrive = null;
+  const fid = d.isDrive ? 'drive:' + d.id : 'local:' + dirLabel;
+  if (visitsFrom && visitsFrom !== fid) visits = new Map();   // visitas de otra carpeta: no se pasan a esta
+  visitsFrom = fid;
+  /* Dos bitácoras con el mismo nombre en Drive: se usa la más reciente (ver DriveDir.load) y se avisa */
+  const dupMsg = d.isDrive && d.dups && (d.dups.includes(JSONF) || d.dups.includes(ENCF)) ? ' · Esta carpeta tiene dos bitácoras con el mismo nombre; se usa la más reciente.' : '';
   vaultMeta = await readVaultMeta(fileOf);
   if (vaultMeta) {                                   // carpeta protegida: esperar la contraseña
     pendingLocal = visits; visits = new Map(); foreign = {};
-    storeMsg = msgBase(); refreshAll(); folderUi(); openDlg('unlock'); return;
+    storeMsg = msgBase() + dupMsg; refreshAll(); folderUi(); openDlg('unlock'); return;
   }
   const isNew = !(await exists(d, JSONF));
   let folder = {};
   try { folder = await readJson(await fileOf(JSONF)); } catch(e) {}
   visits = merge(folder); urlCache.clear();
   saveLocal(); writeJson();
-  storeMsg = msgBase(); refreshAll(); folderUi();
+  storeMsg = msgBase() + dupMsg; refreshAll(); folderUi();
   if (isNew) openDlg('create');                       // carpeta nueva: proponer contraseña desde el inicio
 }
 async function pickFolder() {
@@ -1373,10 +1387,10 @@ function hydrate() {
       const falta = !(dir || roFiles) || e.name === 'NotFoundError' || locked();
       const msg = document.createElement('span'); msg.className = 'th-msg';
       msg.textContent = !(dir || roFiles) ? 'Elige la carpeta para verla' : falta ? 'No está en la carpeta' : 'No se pudo leer';
-      t.classList.add('missing'); t.prepend(msg); img.hidden = true;
+      t.classList.add('missing'); t.prepend(msg); img.style.display = 'none';   /* Sin cuadro blanco (3.12.2) */
       if (!falta) {   // falla pasajera: volver a intentar sin recargar la página
         const b = document.createElement('button'); b.type = 'button'; b.className = 'th-re'; b.textContent = 'Reintentar';
-        b.onclick = ev => { ev.stopPropagation(); msg.remove(); b.remove(); t.classList.remove('missing'); img.hidden = false; delete img.dataset.l; hydrate(); };
+        b.onclick = ev => { ev.stopPropagation(); msg.remove(); b.remove(); t.classList.remove('missing'); img.style.display = ''; delete img.dataset.l; hydrate(); };
         msg.after(b);
       }
     });
@@ -1391,7 +1405,7 @@ async function loadUnlocked(raw) {
   try { folder = JSON.parse(td.decode(await unseal(vault.key, await (await fileOf(ENCF)).arrayBuffer()))).visitas || {}; } catch(e) {}
   visits = pendingLocal || new Map(); pendingLocal = null;
   visits = merge(folder); urlCache.clear();
-  try { localStorage.removeItem('antioquia-visitas'); } catch(e) {}   // nada en claro en el navegador
+  try { localStorage.removeItem('antioquia-visitas'); localStorage.removeItem('antioquia-visitas-de'); } catch(e) {}   // nada en claro en el navegador
   if (dir) writeJson();
   storeMsg = msgBase(); refreshAll(); folderUi(); touch();
 }
@@ -1423,7 +1437,7 @@ async function protect(pw, progress) {
   progress('Borrando los archivos sin cifrar…');                                         // 4) borrar originales
   for (const old of ren.keys()) { try { await dir.removeEntry(old); } catch(e) {} }
   try { await dir.removeEntry(JSONF); } catch(e) {}
-  try { localStorage.removeItem('antioquia-visitas'); } catch(e) {}
+  try { localStorage.removeItem('antioquia-visitas'); localStorage.removeItem('antioquia-visitas-de'); } catch(e) {}
   urlCache.clear(); storeMsg = msgBase(); refreshAll(); folderUi(); touch();
   return code;
 }
