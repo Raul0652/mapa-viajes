@@ -790,7 +790,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     </div>
   </section>
   <p class="foot">Límites municipales y departamentales: DANE (Marco Geoestadístico) e IGAC; San Andrés y Providencia se muestran en un recuadro ampliado. Población: proyección DANE 2026. Tus visitas, fotos y notas quedan en la carpeta que elijas (subcarpeta de fotos), cifradas si les pones contraseña; copia esa carpeta junto con este archivo para llevártelos. Fichas turísticas completas por ahora solo en Antioquia: tiempos en carro, clima, altitud y atractivos son aproximados; fiestas según la Gobernación y prensa regional. Tiempos y distancias por carretera desde Medellín hasta cada cabecera: calculados con OSRM sobre OpenStreetMap; fuera de Antioquia el tiempo es una estimación ajustada a vías de montaña (pueden variar según la ruta y el tráfico); confirma vías y situación de orden público antes de viajar.</p>
-  <p class="ver">Versión 3.12.0 · 9 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
+  <p class="ver">Versión 3.12.1 · 16 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
 </div>
 
 <!-- Visor de fotos a pantalla completa -->
@@ -991,9 +991,14 @@ async function gList(q) {
    Así el resto del mapa (cifrado, fotos, bitácora) funciona igual sin saber dónde está guardado. */
 class DriveDir {
   constructor(id, name) { this.id = id; this.name = name; this.kind = 'directory'; this.isDrive = true; this.files = new Map(); this.ver = new Map(); }
-  async load() {   // leer la lista de archivos de la carpeta
-    this.files.clear();
-    for (const f of await gList(`'${this.id}' in parents and trashed=false`)) if (!this.files.has(f.name)) this.files.set(f.name, f);
+  async load() {   // leer la lista de archivos de la carpeta (3.12.1: se reemplaza de una sola vez)
+    this.during = new Map();
+    try {
+      const nueva = new Map();
+      for (const f of await gList(`'${this.id}' in parents and trashed=false`)) if (!nueva.has(f.name)) nueva.set(f.name, f);
+      for (const [n, f] of this.during) if (f) nueva.set(n, f); else nueva.delete(n);   // cambios hechos mientras tanto
+      this.files = nueva;
+    } finally { this.during = null; }
     return this;
   }
   async getDirectoryHandle(name, opt = {}) {
@@ -1002,7 +1007,7 @@ class DriveDir {
     if (!opt.create) throw new DOMException('No existe', 'NotFoundError');
     const r = await (await gApi(`${GD}?fields=id,name,mimeType&supportsAllDrives=true`, {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({name, mimeType: FOLDER, parents: [this.id]})})).json();
-    this.files.set(name, r); return new DriveDir(r.id, name);
+    this.files.set(name, r); if (this.during) this.during.set(name, r); return new DriveDir(r.id, name);
   }
   async getFileHandle(name, opt = {}) {
     const f = this.files.get(name), d = this;
@@ -1028,12 +1033,12 @@ class DriveDir {
       const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name, parents: [this.id]})}\r\n--${b}\r\nContent-Type: application/octet-stream\r\n\r\n`, blob, `\r\n--${b}--`]);
       r = await gApi(`${GU}?uploadType=multipart&fields=id,name,mimeType,version&supportsAllDrives=true`, {method: 'POST', headers: {'Content-Type': `multipart/related; boundary=${b}`}, body});
     }
-    const meta = await r.json(); this.files.set(name, meta); this.ver.set(name, meta.version);
+    const meta = await r.json(); this.files.set(name, meta); if (this.during) this.during.set(name, meta); this.ver.set(name, meta.version);
   }
   async removeEntry(name) {   // a la papelera de Drive (se puede recuperar desde Drive durante 30 días)
     const f = this.files.get(name); if (!f) return;
     await gApi(`${GD}/${f.id}?supportsAllDrives=true`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trashed: true})});
-    this.files.delete(name);
+    this.files.delete(name); if (this.during) this.during.set(name, null);
   }
   async remoteVersion(name) {   // versión actual en Drive (cambia cuando alguien guarda)
     let f = this.files.get(name);
@@ -1212,10 +1217,23 @@ const idbGet = k => idb('readonly', st => st.get(k)).catch(() => null);
 const idbSet = (k, v) => idb('readwrite', st => st.put(v, k)).catch(() => null);
 
 /* Archivo de la carpeta (escritura) o del modo solo lectura */
+/* ===== Fotos que no se ven (3.12.1) =====
+   Si una foto no está en la lista de Drive, se recarga la lista una vez (máximo cada 30 s): pudo subirse
+   desde otro equipo. «No existe» (NotFoundError) se distingue de una falla al leer (red, sesión de Google). */
+let fotoRecarga = 0;
 async function fileOf(name) {
-  if (dir) return (await dir.getFileHandle(name)).getFile();
+  if (dir) {
+    try { return await (await dir.getFileHandle(name)).getFile(); }
+    catch(e) {
+      if (name && dir.isDrive && e.name === 'NotFoundError' && Date.now() - fotoRecarga > 30000) {
+        fotoRecarga = Date.now(); await dir.load();
+        return (await dir.getFileHandle(name)).getFile();
+      }
+      throw e;
+    }
+  }
   if (roFiles && roFiles.has(name)) return roFiles.get(name);
-  throw new Error('sin archivo');
+  throw new DOMException('sin archivo', 'NotFoundError');
 }
 async function writeFile(name, data) {
   const w = await (await dir.getFileHandle(name, {create: true})).createWritable();
@@ -1349,10 +1367,18 @@ async function getUrl(name) {
 function hydrate() {
   for (const img of document.querySelectorAll('img[data-n]:not([data-l])')) {
     img.dataset.l = '1';
-    getUrl(img.dataset.n).then(u => { img.src = u; }).catch(() => {
+    getUrl(img.dataset.n).then(u => { img.src = u; }).catch(e => {
       const t = img.closest('.th');
-      if (t) { t.classList.add('missing'); t.insertAdjacentText('afterbegin', dir || roFiles ? 'No está en la carpeta' : 'Elige la carpeta para verla'); img.remove(); }
-      else img.style.visibility = 'hidden';
+      if (!t) { img.style.visibility = 'hidden'; return; }
+      const falta = !(dir || roFiles) || e.name === 'NotFoundError' || locked();
+      const msg = document.createElement('span'); msg.className = 'th-msg';
+      msg.textContent = !(dir || roFiles) ? 'Elige la carpeta para verla' : falta ? 'No está en la carpeta' : 'No se pudo leer';
+      t.classList.add('missing'); t.prepend(msg); img.hidden = true;
+      if (!falta) {   // falla pasajera: volver a intentar sin recargar la página
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'th-re'; b.textContent = 'Reintentar';
+        b.onclick = ev => { ev.stopPropagation(); msg.remove(); b.remove(); t.classList.remove('missing'); img.hidden = false; delete img.dataset.l; hydrate(); };
+        msg.after(b);
+      }
     });
   }
 }
