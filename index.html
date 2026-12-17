@@ -797,7 +797,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
     </div>
   </section>
   <p class="foot">Límites municipales y departamentales: DANE (Marco Geoestadístico) e IGAC; San Andrés y Providencia se muestran en un recuadro ampliado. Población: proyección DANE 2026. Tus visitas, fotos y notas quedan en la carpeta que elijas (subcarpeta de fotos), cifradas si les pones contraseña; copia esa carpeta junto con este archivo para llevártelos. Fichas turísticas completas por ahora solo en Antioquia: tiempos en carro, clima, altitud y atractivos son aproximados; fiestas según la Gobernación y prensa regional. Tiempos y distancias por carretera desde Medellín hasta cada cabecera: calculados con OSRM sobre OpenStreetMap; fuera de Antioquia el tiempo es una estimación ajustada a vías de montaña (pueden variar según la ruta y el tráfico); confirma vías y situación de orden público antes de viajar.</p>
-  <p class="ver">Versión 3.12.4 · 16 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
+  <p class="ver">Versión 3.13.0 · 17 dic 2026 · edición en la nube · © 2026 Raul. Todos los derechos reservados. Prohibida su copia, reventa o distribución sin autorización del autor.</p>
 </div>
 
 <!-- Visor de fotos a pantalla completa -->
@@ -805,7 +805,7 @@ td input{width:20px;height:20px;accent-color:var(--OR);cursor:pointer}
   <div class="rc">
     <header class="rc-h">
       <div><span class="pill" id="rcSub"></span><h2 id="lbT"></h2><p id="lbN"></p></div>
-      <div class="actions"><button class="btn" id="rcEdit">Editar visita</button><button class="btn" id="lbX" aria-label="Cerrar">✕</button></div>
+      <div class="actions"><button class="btn" id="rcShow">▶ Presentar</button><button class="btn" id="rcEdit">Editar visita</button><button class="btn" id="lbX" aria-label="Cerrar">✕</button></div>
     </header>
     <div class="rc-body">
       <div class="rc-view">
@@ -2203,6 +2203,7 @@ function showRecPhoto() {
 $('#lbX').onclick = closeLb;
 $('#lbP').onclick = () => { lbI--; showRecPhoto(); };
 $('#lbNx').onclick = () => { lbI++; showRecPhoto(); };
+$('#rcShow').onclick = () => shOpen('', lbCode, true);   // 3.13.0: presentar solo este municipio, sin filtros
 $('#rcEdit').onclick = () => {   // ir a la ficha, pestaña "Mi visita"
   const code = lbCode; closeLb(); tab = 'visita'; select(code);
   /* celular: directo a la pestaña "Mi visita" de la ficha (está debajo del mapa); PC: ficha y mapa lado a lado */
@@ -2293,14 +2294,14 @@ $('.log-sec').insertAdjacentHTML('afterend', `<section class="pas-sec" id="pasSe
   <div id="pasP1" role="tabpanel" aria-labelledby="pasT1">
   <div class="pas-stats" id="pasStats"></div>
   <div class="pas-sh"><h3 class="pas-h3">Sellos <small id="pasCount"></small></h3>
-    <div class="pas-filt" role="group" aria-label="Filtrar sellos"><button data-pf="all" aria-pressed="true">Todos</button><button data-pf="got" aria-pressed="false">Conseguidos</button><button data-pf="todo" aria-pressed="false">Por conseguir</button></div></div>
+    <div class="pas-filt" role="group" aria-label="Filtrar sellos"><button data-pf="all" aria-pressed="false">Todos</button><button data-pf="got" aria-pressed="true">Conseguidos</button><button data-pf="todo" aria-pressed="false">Por conseguir</button></div></div>
   <div class="ok-panel" id="okPanel"></div>
   <div class="rec-panel" id="recPanel" hidden></div>
   <div id="pasStamps"></div>
   </div>
   <div id="pasP2" role="tabpanel" aria-labelledby="pasT2" hidden>
     <div class="alb-top"><p id="albSum"></p>
-      <div class="pas-filt" role="group" aria-label="Filtrar láminas"><button data-af="all" aria-pressed="true">Todas</button><button data-af="got" aria-pressed="false">Pegadas</button><button data-af="todo" aria-pressed="false">Me faltan</button><button data-af="gold" aria-pressed="false">Doradas</button></div></div>
+      <div class="pas-filt" role="group" aria-label="Filtrar láminas"><button data-af="all" aria-pressed="false">Todas</button><button data-af="got" aria-pressed="true">Pegadas</button><button data-af="todo" aria-pressed="false">Me faltan</button><button data-af="gold" aria-pressed="false">Doradas</button></div></div>
     <div id="albZones"></div>
   </div>
 </section>`);
@@ -2322,7 +2323,7 @@ const PX_REGION = {Caribe: ['08', '13', '20', '23', '44', '47', '70'], Andina: [
 const PX_LV = ['Bronce', 'Plata', 'Oro', 'Diamante', 'Leyenda'];            // nombres de los niveles
 const PX_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const PX_CATS = [['terr', 'Territorio'], ['ok', 'Viajero comprobado'], ['geo', 'Geografía y clima'], ['viaje', 'Viajero'], ['bit', 'Bitácora'], ['rutas', 'Rutas temáticas']];
-let pasFilter = 'all';            // filtro: all | got | todo
+let pasFilter = 'got';            // filtro: all | got | todo (3.13.0: arranca en «Conseguidos»)
 let pasPrev = null, pasPrevOk = null;   // pasPrevOk: sellos dorados de la vez anterior               // niveles de la vez anterior (para saber qué sello es nuevo)
 let pasUserAct = false;           // true cuando el cambio lo hizo la persona (marcar, fotos, notas): solo entonces se avisa
 
@@ -3015,7 +3016,7 @@ const ALB_I = {
 };
 const albIco = (k, s = 14) => ALB_I[k] ? `<svg class="ico" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ALB_I[k]}</svg>` : '';
 
-let pasTab = 'sellos', albFilter = 'all';
+let pasTab = 'sellos', albFilter = 'got';   // 3.13.0: el álbum arranca en «Pegadas»
 try { if (localStorage.getItem('pasTab') === 'album') pasTab = 'album'; } catch (e) {}   // pestaña que quedó abierta
 const albOpen = new Set(), albShut = new Set();   // secciones abiertas o cerradas a mano
 const albZc = z => pxCo ? byDp[z].col : z;        // color de la zona (barra de avance)
@@ -3330,7 +3331,7 @@ document.body.insertAdjacentHTML('beforeend', `<div class="show" id="show" hidde
   <form class="sh-setup" id="shSetup">
     <h2>Presentar mis viajes</h2>
     <p>Recorre tus visitas en orden de fecha: el mapa, cada pueblo y sus fotos con tus notas.</p>
-    <div class="sh-row"><label>Año<select id="shY"></select></label><label>${pxCo ? 'Departamento' : 'Subregión'}<select id="shZ"></select></label>
+    <div class="sh-row"><label>Año<select id="shY"></select></label><label>${pxCo ? 'Departamento' : 'Subregión'}<select id="shZ"></select></label><label>Municipio<select id="shM"></select></label>
       <label>Velocidad<select id="shV"><option value="1.6">Lenta</option><option value="1" selected>Normal</option><option value="0.6">Rápida</option></select></label></div>
     <p class="sh-sum" id="shSum"></p>
     <div class="actions"><button class="btn main" id="shGo">▶ Comenzar</button><button type="button" class="btn" id="shCancel">Cancelar</button></div>
@@ -3345,9 +3346,19 @@ document.body.insertAdjacentHTML('beforeend', `<div class="show" id="show" hidde
   </div>
 </div>`);
 let shSlides = [], shI = 0, shTimer = null, shT0 = 0, shRem = 0, shPaused = false, shSpeed = 1, shIdle = null;
-const shFilter = () => { const y = $('#shY').value, z = $('#shZ').value; return pxList().filter(x => (!y || pxYear(x.v) === y) && (!z || pxZone(x.m) === z)); };
-/* Abrir la configuración (opcionalmente con un año ya elegido) */
-function shOpen(year = '') {
+let shVolver = null;   // 3.13.0: municipio cuyo recuerdo se vuelve a abrir al salir (presentar desde el recuerdo)
+const shFilter = () => { const y = $('#shY').value, z = $('#shZ').value, mu = $('#shM').value;
+  return pxList().filter(x => (!y || pxYear(x.v) === y) && (!z || pxZone(x.m) === z) && (!mu || x.m.code === mu)); };
+/* 3.13.0: municipios para elegir, los que quedan con el año y la zona elegidos (en orden alfabético) */
+function shMunis(sel = '') {
+  const y = $('#shY').value, z = $('#shZ').value;
+  const ms = [...new Map(pxList().filter(x => (!y || pxYear(x.v) === y) && (!z || pxZone(x.m) === z)).map(x => [x.m.code, x.m])).values()]
+    .sort((a, b) => a.label.localeCompare(b.label));
+  $('#shM').innerHTML = '<option value="">Todos</option>' + ms.map(m => `<option value="${m.code}"${m.code === sel ? ' selected' : ''}>${esc(m.label)}</option>`).join('');
+}
+/* Abrir la configuración (opcionalmente con un año ya elegido).
+   3.13.0: code = un solo municipio; directo = arranca sin mostrar los filtros y al salir vuelve a su recuerdo */
+function shOpen(year = '', code = '', directo = false) {
   if (locked()) { openDlg('unlock'); return; }
   const L = pxList(); if (!L.length) { storeMsg = 'Marca al menos un municipio como conocido para poder presentar tus viajes.'; card(); return; }
   closeLb();
@@ -3355,6 +3366,8 @@ function shOpen(year = '') {
   $('#shY').innerHTML = '<option value="">Todos los años</option>' + ys.map(y => `<option${y === year ? ' selected' : ''}>${y}</option>`).join('');
   const zs = [...new Set(L.map(x => pxZone(x.m)))].sort((a, b) => pxZoneName(a).localeCompare(pxZoneName(b)));
   $('#shZ').innerHTML = `<option value="">${pxCo ? 'Todos' : 'Todas'}</option>` + zs.map(z => `<option value="${z}">${esc(pxZoneName(z))}</option>`).join('');
+  shMunis(code); shVolver = directo ? code : null;
+  if (directo) { $('#shV').value = '1'; $('#show').hidden = false; document.body.style.overflow = 'hidden'; shStart(); return; }
   shSummary(); $('#shSetup').hidden = false; $('#shStage').hidden = true; $('#show').hidden = false;
   document.body.style.overflow = 'hidden'; $('#shGo').focus();
 }
@@ -3363,7 +3376,8 @@ function shSummary() {
   $('#shSum').textContent = L.length ? `${L.length} ${L.length === 1 ? 'visita' : 'visitas'} · ${nFotos(f)}` : 'No hay visitas con ese filtro.';
   $('#shGo').disabled = !L.length;
 }
-for (const id of ['#shY', '#shZ']) $(id).addEventListener('change', shSummary);
+for (const id of ['#shY', '#shZ']) $(id).addEventListener('change', () => { shMunis(); shSummary(); });   // al cambiar año o zona, vuelve a «Todos»
+$('#shM').addEventListener('change', shSummary);
 document.addEventListener('click', e => { const b = e.target.closest('[data-show-open]'); if (b) shOpen(b.dataset.showOpen); });
 $('#shCancel').onclick = () => shClose();
 $('#shSetup').addEventListener('submit', e => { e.preventDefault(); shStart(); });
@@ -3384,8 +3398,8 @@ function shMap(cur, done, zoomDp) {
 /* Construir la lista de diapositivas: portada, y por visita su presentación y sus fotos; al final el mapa completo */
 function shStart() {
   const L = shFilter(); if (!L.length) return;
-  shSpeed = +$('#shV').value; const y = $('#shY').value, z = $('#shZ').value;
-  const title = `Mis viajes${y ? ' ' + y : ''}`, sub = z ? pxZoneName(z) : pxScope;
+  shSpeed = +$('#shV').value; const y = $('#shY').value, z = $('#shZ').value, mu = $('#shM').value;
+  const title = mu ? L[0].m.label : `Mis viajes${y ? ' ' + y : ''}`, sub = z ? pxZoneName(z) : pxScope;   // un solo municipio: su nombre de título
   shSlides = [{t: 'title', title, sub, L}];
   L.forEach((x, k) => {
     const ph = allPhotos(x.v);
@@ -3445,6 +3459,7 @@ function shClose() {
   if ($('#show').hidden) return;
   clearTimeout(shTimer); $('#show').hidden = true; document.body.style.overflow = '';
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e) {}
+  if (shVolver) { const c = shVolver; shVolver = null; openRec(c); }   // 3.13.0: regresa al recuerdo de donde se presentó
 }
 $('#shPrev').onclick = () => shGo(shI - 1);
 $('#shNext').onclick = () => shGo(shI + 1);
@@ -3590,7 +3605,7 @@ origIn.addEventListener('focus', () => origIn.select());
 /* ===== Arranque ===== */
 $('#dSel').innerHTML = '<option value="co">Toda Colombia</option>' + [...DP].sort((a,b) => a.label.localeCompare(b.label)).map(d => `<option value="${d.code}">${esc(d.label)}</option>`).join('');
 let startView = 'co';
-try { const v = localStorage.getItem('mapa-vista'); if (v && (v === 'co' || byDp[v])) startView = v; } catch(e) {}
+/* 3.13.0 (igual que la 4.5.0): arranca siempre en «Toda Colombia»; ya no vuelve al último departamento */
 setView(startView); bitacora();
 
 /* Recordar la carpeta de la última vez (Chrome/Edge pide confirmar el permiso con un clic) */
